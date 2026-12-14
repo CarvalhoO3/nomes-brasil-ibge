@@ -8,9 +8,9 @@ No [painel](https://carvalhoo3.github.io/nomes-brasil-ibge/painel.html) dá para
 
 ![Nomes com o pico mais concentrado numa década, com Jessica no topo](graficos/pico_concentrado.png)
 
-Comecei com duas perguntas: quanto da história de um nome da moda cabe numa década, e se a moda chega antes em São Paulo.
+Comecei com duas perguntas: quanto da história de um nome da moda cabe numa década, e se o mesmo nome tem ano médio de nascimento mais cedo em São Paulo do que no resto do país.
 
-## São Paulo vê a moda primeiro
+## Em São Paulo os nomes são mais antigos: moda ou migração?
 
 Para cada nome calculei o ano médio de nascimento de quem tem o nome, em SP e no Brasil, usando o ano do meio de cada década. A população de SP é um pouco mais velha que a do país, o que puxaria todos os nomes para trás em SP. Então comparei cada nome com a média de todos os nomes no mesmo lugar:
 
@@ -18,9 +18,9 @@ Para cada nome calculei o ano médio de nascimento de quem tem o nome, em SP e n
 
 Valor negativo quer dizer que, em SP, o nome é mais antigo do que no resto do país.
 
-Em <!--n:sp_antes-->176<!--/n--> de <!--n:sp_n-->245<!--/n--> nomes com 10 mil pessoas ou mais em SP (<!--n:sp_pct-->71,8<!--/n-->%), o nome chegou antes lá, com diferença mediana de <!--n:sp_mediana-->1,2<!--/n--> ano. O intervalo de 95% dessa proporção (Wilson) vai de <!--n:sp_ic_baixo-->65,9<!--/n-->% a <!--n:sp_ic_alto-->77,1<!--/n-->%, longe dos 50% que se veriam por acaso. O teste do sinal, binomial exato e feito só com a biblioteca padrão do Python, dá p <!--n:sp_p-->menos de 0,001<!--/n-->.
+Em <!--n:sp_antes-->176<!--/n--> de <!--n:sp_n-->245<!--/n--> nomes com 10 mil pessoas ou mais em SP (<!--n:sp_pct-->71,8<!--/n-->%), o ano médio de nascimento em SP é mais cedo que no resto do país, com diferença mediana de <!--n:sp_mediana-->1,2<!--/n--> ano. O intervalo de 95% dessa proporção (Wilson) vai de <!--n:sp_ic_baixo-->65,9<!--/n-->% a <!--n:sp_ic_alto-->77,1<!--/n-->%, longe dos 50% que se veriam por acaso. O teste do sinal, binomial exato e feito só com a biblioteca padrão do Python, dá p <!--n:sp_p-->menos de 0,001<!--/n-->.
 
-O teste mostra que a diferença existe, sem dizer de onde ela vem. O Censo registra a UF onde a pessoa morava em 2010, e quem migrou para SP leva o nome de onde nasceu, então parte da diferença pode ser migração.
+O teste mostra que a diferença existe, sem dizer de onde ela vem, e há duas leituras possíveis. Uma é que o nome ficou comum antes em SP. A outra é migração: o Censo registra a UF onde a pessoa morava em 2010, e quem nasceu no Nordeste décadas atrás e foi morar em SP leva um nome que era comum lá, o que puxa o ano médio de SP para trás. As maiores diferenças pesam a favor dessa segunda leitura: entre elas estão Antonia, Francisco, Francisca, Antonio, Cicera e Cicero, nomes muito comuns no Nordeste (`resultados/09_sp_antes_do_brasil.csv`). Com o local de moradia de 2010 não dá para separar as duas.
 
 ## Ondas que subiram e sumiram
 
@@ -34,7 +34,7 @@ A lista completa, que o `analise.py` reescreve a cada execução:
 1. Pico mais concentrado: das 458.284 pessoas chamadas Jessica no Censo 2010, 75,6% nasceram nos anos 1990. Se o nome seguisse o mesmo ritmo dos 274 nomes coletados, seriam 17,2% (4,4 vezes menos). Na década seguinte nasceram 80% menos Jessicas.
 2. Entre os 253 nomes com 50.000 pessoas ou mais, 52 tiveram o pico em 2000-2009, a última década do Censo. O mais concentrado deles é Nicole (82,3%), mas a base termina em 2010 e ainda não mostra se esses nomes caíram. Com o ciclo completo, depois de Jessica vem Maiara (59,1% nos anos 1990).
 3. Moda que sumiu: Vera teve o pico nos anos 1950; em 2000-2009 o peso do nome entre os nascidos era só 0,8% do que foi no pico. De 1990-1999 para 2000-2009, o que mais ganhou espaço foi Maria (de 31,7 para 64,7 a cada mil) e o que mais perdeu foi Jessica (de 20,1 para 3,9 a cada mil).
-4. São Paulo contra o Brasil: em SP, 75,9% das Jessicas também nasceram nos anos 1990. Descontando que a população de SP é mais velha, em 176 de 245 nomes (71,8%) o ano médio de nascimento em SP vem antes do Brasil, com mediana de 1,2 ano. O intervalo de 95% dessa proporção vai de 65,9% a 77,1%, bem acima de metade, e o teste do sinal dá p menos de 0,001. O Censo registra a UF onde a pessoa morava em 2010, então a migração pode explicar parte da diferença.
+4. São Paulo contra o Brasil: em SP, 75,9% das Jessicas também nasceram nos anos 1990. Descontando que a população de SP é mais velha, em 176 de 245 nomes (71,8%) o ano médio de nascimento em SP vem antes do Brasil, com mediana de 1,2 ano. O intervalo de 95% dessa proporção vai de 65,9% a 77,1%, bem acima de metade, e o teste do sinal dá p menos de 0,001. Pode ser moda que chegou antes em SP ou migração: o Censo registra a UF onde a pessoa morava em 2010, e entre as maiores diferenças estão nomes muito comuns no Nordeste, como Antonia, Francisco e Francisca. Com esses dados não dá para separar as duas.
 5. Onde o nome é regional: Severino é o nome (com 50.000 pessoas ou mais) mais concentrado numa UF: em PB é 10,3 vezes mais comum, por habitante, do que no Brasil.
 6. Base: 274 nomes cobrem 99,7 milhões de pessoas, 52,3% da população recenseada em 2010. Os 600 rankings nacionais refeitos em SQL a partir da tabela fato batem com os publicados pela API em 600 posições.
 <!-- CONCLUSOES:FIM -->
@@ -123,7 +123,7 @@ Para levar ao BigQuery, as tabelas do SQLite podem ser exportadas em CSV e carre
 
 [API de Nomes do IBGE](https://servicodados.ibge.gov.br/api/docs/nomes?versao=2), versão 2, com a [API de Localidades](https://servicodados.ibge.gov.br/api/docs/localidades) para o nome e a região das UFs. Fonte: IBGE, Censo Demográfico 2010. A API devolve só frequências agregadas por nome, década, sexo e local, nenhum dado de pessoa.
 
-As páginas da API não nomeiam uma licença. O [Plano de Dados Abertos 2024-2025 do IBGE](https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/Plano_de_Dados_Abertos_IBGE_2024_2025.pdf) lista o Nomes entre os canais de dados abertos do instituto e define licença aberta como uso, reuso e redistribuição livres, pedindo no máximo crédito à fonte. O [Decreto 8.777/2016](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm) (art. 2º, III, e art. 3º, IV) garante o reuso dos dados abertos do governo federal.
+As páginas da API não nomeiam uma licença. O [Plano de Dados Abertos 2024-2025 do IBGE](https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/Plano_de_Dados_Abertos_IBGE_2024_2025.pdf) cita o Nomes entre os canais de acesso aos dados mais populares do instituto (p. 11 do PDF) e, no glossário, define licença aberta (p. 60 do PDF), mas não diz qual licença vale para o Nomes. O reuso se apoia no [Decreto 8.777/2016](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm) (art. 2º, III, e art. 3º, IV), que garante o reuso dos dados abertos do governo federal, e o IBGE é uma instituição federal.
 
 Ferramentas: Python (requests, pandas, matplotlib), SQLite com CTE e janelas, e um painel em HTML, CSS e JavaScript sem biblioteca externa.
 

@@ -94,7 +94,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
   padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 
-/* Assinatura: de cada 100 reclamações */
+/* Faixa de 100 partes (estilo herdado; este painel não usa) */
 .cem { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
 .cem h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 1.1rem; }
 .faixa { display: flex; gap: 2px; height: 3.25rem; border-radius: 4px; overflow: hidden; transform-origin: left; animation: crescer 900ms var(--saida) both; }
@@ -186,7 +186,7 @@ button.barra { cursor: pointer; }
 .legenda-media i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; }
 .legenda-media i.tracejado { width: 0; height: 1rem; border-left: 2px dashed var(--tinta); border-radius: 0; }
 
-/* Colunas verticais (dias de resposta, meses) */
+/* Colunas verticais (diferença de ano médio entre SP e Brasil) */
 .colunas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; align-items: end; height: 15rem; margin: 0; padding: 1.5rem 0 0; list-style: none; border-bottom: 1px solid var(--linha-forte); }
 .coluna { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 3px 3px 0 0; }
 .coluna:hover .coluna-cheia, .coluna:focus-visible .coluna-cheia { filter: brightness(1.2); }
@@ -424,7 +424,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
     <ul class="indicadores" aria-label="Indicadores da base">
       <li><span class="ind-rotulo">Nomes na base</span><span class="ind-valor">274</span><span class="ind-contexto">Cobrem 99,7 milhões de pessoas, 52,3% da população de 2010.</span></li>
       <li><span class="ind-rotulo">Pico de Jessica</span><span class="ind-valor">4,4<small>x</small></span><span class="ind-contexto">o esperado para a década. 75,6% nasceram nos anos 1990.</span></li>
-      <li><span class="ind-rotulo">SP sai na frente</span><span class="ind-valor">71,8<small>%</small></span><span class="ind-contexto">dos nomes têm ano médio de nascimento antes em SP (176 de 245).</span></li>
+      <li><span class="ind-rotulo">Nomes mais antigos em SP</span><span class="ind-valor">71,8<small>%</small></span><span class="ind-contexto">dos nomes têm ano médio de nascimento antes em SP (176 de 245).</span></li>
       <li><span class="ind-rotulo">Rankings conferidos</span><span class="ind-valor">600<small>de 600</small></span><span class="ind-contexto">posições nacionais refeitas em SQL batem com a API.</span></li>
     </ul>
   </section>
@@ -454,9 +454,9 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
   <section class="secao" id="sp" aria-labelledby="s2">
     <div class="secao-cabeca">
       <span class="num">Pergunta 2</span>
-      <h2 id="s2">A moda chega antes em São Paulo?</h2>
+      <h2 id="s2">Os nomes são mais antigos em São Paulo?</h2>
       <p class="resposta">Um pouco. Em <strong>176 de 245 nomes</strong> o ano médio de nascimento em SP vem antes do Brasil, com mediana de 1,2 ano.</p>
-      <p class="apoio">A conta já desconta que SP tem população mais velha. Com 95% de confiança, a fatia de nomes que chegaram antes em SP fica entre 65,9% e 77,1% (teste do sinal: p menos de 0,001). O Censo registra a UF onde a pessoa morava em 2010, então a migração pode explicar parte disso. Para Jessica, SP e Brasil quase empatam (75,9% e 75,6% no pico).</p>
+      <p class="apoio">A conta já desconta que SP tem população mais velha. Com 95% de confiança, a fatia de nomes com ano médio mais cedo em SP fica entre 65,9% e 77,1% (teste do sinal: p menos de 0,001). Há duas leituras: o nome ficou comum antes em SP, ou quem nasceu no Nordeste décadas atrás e morava em SP em 2010 puxa o ano médio de lá para trás (Antonia, Francisco e Francisca estão entre as maiores diferenças). O Censo registra só onde a pessoa morava, e isso não permite separar as duas. Para Jessica, SP e Brasil quase empatam (75,9% e 75,6% no pico).</p>
     </div>
     <div class="painel">
       <p class="painel-titulo so-com-js">Quantos nomes em cada diferença de ano médio<span>SP menos Brasil, em anos, já descontada a idade. Negativo: o nome é mais antigo em SP.</span></p>
@@ -612,7 +612,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
       <dl class="feito">
         <div><dt>Fonte</dt><dd><a href="https://servicodados.ibge.gov.br/api/docs/nomes?versao=2">API de Nomes do IBGE</a> (versão 2), com a <a href="https://servicodados.ibge.gov.br/api/docs/localidades">API de Localidades</a> para nome e região das UFs.</dd></div>
         <div><dt>Por que 2010</dt><dd>A API de Nomes usa o Censo Demográfico 2010; não há nomes de outro censo nela. Por isso a última década é 2000-2009 e os dados contam quem estava vivo e morava no Brasil em 2010.</dd></div>
-        <div><dt>Licença</dt><dd>Dado aberto federal. O <a href="https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/Plano_de_Dados_Abertos_IBGE_2024_2025.pdf">Plano de Dados Abertos 2024-2025 do IBGE</a> cita o serviço Nomes como canal de dados abertos, e o <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm">Decreto 8.777/2016</a> garante uso livre com citação da fonte. Fonte: IBGE, Censo Demográfico 2010.</dd></div>
+        <div><dt>Licença</dt><dd>Dado aberto federal. O <a href="https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/Plano_de_Dados_Abertos_IBGE_2024_2025.pdf">Plano de Dados Abertos 2024-2025 do IBGE</a> cita o Nomes entre os canais de acesso aos dados do instituto (p. 11 do PDF), sem dizer qual licença vale para ele. O reuso se apoia no <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm">Decreto 8.777/2016</a> (art. 2º, III, e art. 3º, IV), que garante o reuso dos dados abertos do governo federal. Fonte: IBGE, Censo Demográfico 2010.</dd></div>
         <div><dt>Recorte</dt><dd>A API publica rankings de 20 nomes. Entram todos os nomes de algum ranking: Brasil, cada década, cada sexo e cada UF. As conclusões usam nomes com 50.000 pessoas ou mais.</dd></div>
         <div><dt>Cuidados</dt><dd>Décadas antigas têm menos gente porque muitos já tinham morrido em 2010; por isso a comparação com o ritmo dos nomes coletados. "Antes de 1930" junta todos os mais velhos. Em UFs pequenas a API às vezes não publica décadas com poucas pessoas. Só frequências agregadas, nenhum dado de pessoa.</dd></div>
       </dl>

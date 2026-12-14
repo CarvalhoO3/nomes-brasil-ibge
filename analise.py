@@ -155,7 +155,7 @@ def rodar_consultas(con):
     return r
 
 
-# ---------- 3. estatística em Python: a moda chega antes em São Paulo? ----------
+# ---------- 3. estatística em Python: o ano médio é mais cedo em São Paulo? ----------
 
 def sp_antes_do_brasil(con):
     """Ano médio de nascimento de cada nome em SP e no Brasil.
@@ -164,7 +164,8 @@ def sp_antes_do_brasil(con):
     velha que a do Brasil. Para não confundir isso com moda, cada ano médio é
     comparado com o ano médio de todos os nomes coletados no mesmo lugar:
         diferença = (nome em SP - todos em SP) - (nome no Brasil - todos no Brasil)
-    Negativo = o nome é, em SP, mais "antigo" do que no Brasil (a moda chegou antes).
+    Negativo = o nome é, em SP, mais "antigo" do que no Brasil (moda que chegou
+    antes ou migração; o Censo 2010 não separa as duas).
     Teste do sinal (binomial exato): se não houvesse diferença, cada nome teria
     50% de chance de cair de cada lado.
     """
@@ -200,7 +201,7 @@ def sp_antes_do_brasil(con):
     m = antes + depois  # empates exatos ficam fora do teste
     k = max(antes, depois)
     p = min(1.0, 2 * sum(comb(m, i) for i in range(k, m + 1)) / 2 ** m)
-    # intervalo de 95% (Wilson) para a proporção de nomes que chegaram antes em SP
+    # intervalo de 95% (Wilson) para a proporção de nomes com ano médio mais cedo em SP
     z, prop = 1.96, antes / n
     centro = (prop + z * z / (2 * n)) / (1 + z * z / n)
     margem = z * ((prop * (1 - prop) / n + z * z / (4 * n * n)) ** 0.5) / (1 + z * z / n)
@@ -316,7 +317,9 @@ def calcular_numeros(r, est, bruto):
         f"{t['sp_antes']} de {t['sp_n']} nomes ({t['sp_pct']}%) o ano médio de nascimento em SP vem antes "
         f"do Brasil, com mediana de {t['sp_mediana']} ano. O intervalo de 95% dessa proporção vai de "
         f"{t['sp_ic_baixo']}% a {t['sp_ic_alto']}%, bem acima de metade, e o teste do sinal dá p {t['sp_p']}. "
-        f"O Censo registra a UF onde a pessoa morava em 2010, então a migração pode explicar parte da diferença.",
+        f"Pode ser moda que chegou antes em SP ou migração: o Censo registra a UF onde a pessoa morava em 2010, "
+        f"e entre as maiores diferenças estão nomes muito comuns no Nordeste, como Antonia, Francisco e Francisca. "
+        f"Com esses dados não dá para separar as duas.",
         f"Onde o nome é regional: {t['uf_nome']} é o nome (com {t['min_pessoas']} pessoas ou mais) mais "
         f"concentrado numa UF: em {t['uf_sigla']} é {t['uf_vezes']} vezes mais comum, por habitante, do que "
         f"no Brasil.",

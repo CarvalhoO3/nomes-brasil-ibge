@@ -8,9 +8,9 @@ The [dashboard](https://carvalhoo3.github.io/nomes-brasil-ibge/painel.html) (in 
 
 ![Names whose peak is most concentrated in one decade, Jessica on top](graficos/pico_concentrado.png)
 
-## Does São Paulo pick up trends first?
+## Names are older in São Paulo: trend or migration?
 
-For each name I compared the mean birth year in São Paulo state and in Brazil, after removing the gap between all names in each place (SP's population is older). In 176 of 245 names with at least 10,000 people in SP, the name is older there, with a median gap of 1.2 year. The 95% Wilson interval for that share runs from 65.9% to 77.1%, and an exact sign test gives p < 0.001. The Census records where people lived in 2010, so migration may explain part of it.
+For each name I compared the mean birth year in São Paulo state and in Brazil, after removing the gap between all names in each place (SP's population is older). In 176 of 245 names with at least 10,000 people in SP, the name is older there, with a median gap of 1.2 year. The 95% Wilson interval for that share runs from 65.9% to 77.1%, and an exact sign test gives p < 0.001. Two readings fit this. The name may have caught on earlier in SP, or migration may be behind it: the Census records where people lived in 2010, and people born decades ago in the Northeast who moved to SP carry names that were common there, which pulls SP's mean year back. Several of the largest gaps are names very common in the Northeast (Antonia, Francisco, Francisca, Antonio, Cicera, Cicero). With place of residence in 2010 only, the data cannot separate the two.
 
 ## How it was built
 
@@ -18,7 +18,7 @@ For each name I compared the mean birth year in São Paulo state and in Brazil, 
 
 ## Data and license
 
-IBGE, Censo Demográfico 2010, through the [Names API](https://servicodados.ibge.gov.br/api/docs/nomes?versao=2). Aggregated counts only. IBGE's [Open Data Plan 2024-2025](https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/Plano_de_Dados_Abertos_IBGE_2024_2025.pdf) lists the Names service among its open data channels, and [Decree 8,777/2016](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm) grants free reuse of federal open data with attribution.
+IBGE, Censo Demográfico 2010, through the [Names API](https://servicodados.ibge.gov.br/api/docs/nomes?versao=2). Aggregated counts only. IBGE's [Open Data Plan 2024-2025](https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/Plano_de_Dados_Abertos_IBGE_2024_2025.pdf) mentions the Names service among the institute's most popular data access channels (PDF p. 11) and defines an open license in its glossary (PDF p. 60), but does not say which license applies to Names. Reuse rests on [Decree 8,777/2016](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm) (art. 2, III, and art. 3, IV), which guarantees reuse of federal government open data; IBGE is a federal institution.
 
 ## How to run
 
