@@ -455,16 +455,16 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
     <div class="secao-cabeca">
       <span class="num">Pergunta 2</span>
       <h2 id="s2">Os nomes são mais antigos em São Paulo?</h2>
-      <p class="resposta">Um pouco. Em <strong>$sp_antes de $sp_n nomes</strong> o ano médio de nascimento em SP vem antes do Brasil, com mediana de $sp_mediana ano.</p>
-      <p class="apoio">A conta já desconta que SP tem população mais velha. Com 95% de confiança, a fatia de nomes com ano médio mais cedo em SP fica entre $sp_ic_baixo% e $sp_ic_alto% (teste do sinal: p $sp_p). Há duas leituras: o nome ficou comum antes em SP, ou quem nasceu no Nordeste décadas atrás e morava em SP em 2010 puxa o ano médio de lá para trás (Antonia, Francisco e Francisca estão entre as maiores diferenças). O Censo registra só onde a pessoa morava, e isso não permite separar as duas. Para $lider, SP e Brasil quase empatam ($lider_sp_pct% e $lider_pct% no pico).</p>
+      <p class="resposta">Um pouco. Em <strong>$sp_antes de $sp_n nomes</strong> o ano médio de nascimento em SP vem antes do resto do país, com mediana de $sp_mediana ano.</p>
+      <p class="apoio">O resto do país é o Brasil menos SP, e a conta já desconta que SP tem população mais velha. Com 95% de confiança, a fatia de nomes com ano médio mais cedo em SP fica entre $sp_ic_baixo% e $sp_ic_alto% (teste do sinal: p $sp_p). Há duas leituras: o nome ficou comum antes em SP, ou quem nasceu no Nordeste décadas atrás e morava em SP em 2010 puxa o ano médio de lá para trás (Antonia, Francisco e Francisca estão entre as maiores diferenças). O Censo registra só onde a pessoa morava, e isso não permite separar as duas. Para $lider, SP e Brasil quase empatam ($lider_sp_pct% e $lider_pct% no pico).</p>
     </div>
     <div class="painel">
-      <p class="painel-titulo so-com-js">Quantos nomes em cada diferença de ano médio<span>SP menos Brasil, em anos, já descontada a idade. Negativo: o nome é mais antigo em SP.</span></p>
-      <ul class="colunas so-com-js" id="graf-sp" aria-label="Distribuição da diferença entre SP e Brasil"></ul>
+      <p class="painel-titulo so-com-js">Quantos nomes em cada diferença de ano médio<span>SP menos resto do país, em anos, já descontada a idade. Negativo: o nome é mais antigo em SP.</span></p>
+      <ul class="colunas so-com-js" id="graf-sp" aria-label="Distribuição da diferença entre SP e o resto do país"></ul>
       <ul class="eixo so-com-js" id="eixo-sp" aria-hidden="true"></ul>
-      <p class="eixo-titulo so-com-js">Anos de diferença (SP menos Brasil)</p>
-      <div class="legenda-media so-com-js"><span><i style="background: var(--cobalto)"></i>mais antigo em SP</span><span><i style="background: var(--abaixo)"></i>mais antigo no Brasil</span></div>
-      <img class="reserva-img" src="graficos/sp_antes_do_brasil.png" alt="Distribuição da diferença de ano médio de nascimento entre SP e Brasil" loading="lazy">
+      <p class="eixo-titulo so-com-js">Anos de diferença (SP menos resto do país)</p>
+      <div class="legenda-media so-com-js"><span><i style="background: var(--cobalto)"></i>mais antigo em SP</span><span><i style="background: var(--abaixo)"></i>mais antigo no resto do país</span></div>
+      <img class="reserva-img" src="graficos/sp_antes_do_brasil.png" alt="Distribuição da diferença de ano médio de nascimento entre SP e o resto do país" loading="lazy">
     </div>
   </section>
 
@@ -472,8 +472,8 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
     <div class="secao-cabeca">
       <span class="num">Pergunta 3</span>
       <h2 id="s3">Que nomes sumiram e quais tomaram o lugar?</h2>
-      <p class="resposta"><strong>$sumiu</strong> teve o pico nos $sumiu_decada. Em 2000-2009, o peso do nome entre os nascidos era só $sumiu_pct% do que foi no pico.</p>
-      <p class="apoio">De 1990-1999 para 2000-2009, $subiu foi o que mais ganhou espaço (de $subiu_de para $subiu_para a cada mil nascidos com um dos nomes coletados) e $caiu o que mais perdeu (de $caiu_de para $caiu_para).</p>
+      <p class="resposta"><strong>$sumiu</strong> teve o pico nos $sumiu_decada. Em 2000-2009, o peso do nome entre os nomes coletados era só $sumiu_pct% do que foi no pico.</p>
+      <p class="apoio">De 1990-1999 para 2000-2009, $subiu foi o que mais ganhou espaço (de $subiu_de para $subiu_para por mil entre os nomes coletados) e $caiu o que mais perdeu (de $caiu_de para $caiu_para).</p>
     </div>
     <div class="painel">
       <div class="painel-topo so-com-js">
@@ -840,13 +840,13 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
   }
   alternar(document.getElementById("visao-conc"), desenharConc);
 
-  // ---------- 2. SP contra o Brasil ----------
+  // ---------- 2. SP contra o resto do país ----------
   (function () {
     var caixas = []; for (var b = -6; b <= 6; b++) caixas.push({ b: b, nomes: [] });
     D.sp.forEach(function (s) { var b = Math.max(-6, Math.min(6, Math.round(s.dif))); caixas[b + 6].nomes.push(s); });
     desenharColunas(document.getElementById("graf-sp"), document.getElementById("eixo-sp"), caixas.map(function (c) {
       var exemplos = c.nomes.slice().sort(function (a, b) { return Math.abs(b.dif) - Math.abs(a.dif); }).slice(0, 3).map(function (s) { return s.n; });
-      var faixa = c.b === -6 ? "6 anos ou mais antes em SP" : c.b === 6 ? "6 anos ou mais antes no Brasil" : c.b === 0 ? "menos de meio ano de diferença" : (Math.abs(c.b) + (Math.abs(c.b) === 1 ? " ano" : " anos") + " antes " + (c.b < 0 ? "em SP" : "no Brasil"));
+      var faixa = c.b === -6 ? "6 anos ou mais antes em SP" : c.b === 6 ? "6 anos ou mais antes no resto do país" : c.b === 0 ? "menos de meio ano de diferença" : (Math.abs(c.b) + (Math.abs(c.b) === 1 ? " ano" : " anos") + " antes " + (c.b < 0 ? "em SP" : "no resto do país"));
       return {
         valor: c.nomes.length, rotulo: num(c.nomes.length), fora: c.b >= 0, escondeCelular: false,
         eixo: c.b === -6 ? "≤-6" : c.b === 6 ? "≥6" : String(c.b),
@@ -869,7 +869,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
       return;
     }
     var lista = D[visao];
-    t.textContent = (visao === "subiu" ? "Mais ganharam" : "Mais perderam") + " espaço de 1990-1999 para 2000-2009 (a cada mil nascidos com um dos nomes coletados)";
+    t.textContent = (visao === "subiu" ? "Mais ganharam" : "Mais perderam") + " espaço de 1990-1999 para 2000-2009 (por mil entre os nomes coletados)";
     itens = lista.map(function (v) {
       return { nome: v.n, valor: Math.abs(v.dif), rotulo: (v.dif > 0 ? "+" : "−") + num(Math.abs(v.dif), 1), abaixo: v.dif < 0,
         dica: [v.n, "1990-1999: " + num(v.de, 1) + " a cada mil", "2000-2009: " + num(v.para, 1) + " a cada mil", "Clique para ver a curva"],

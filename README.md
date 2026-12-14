@@ -8,23 +8,23 @@ No [painel](https://carvalhoo3.github.io/nomes-brasil-ibge/painel.html) dá para
 
 ![Nomes com o pico mais concentrado numa década, com Jessica no topo](graficos/pico_concentrado.png)
 
-Comecei com duas perguntas: quanto da história de um nome da moda cabe numa década, e se o mesmo nome tem ano médio de nascimento mais cedo em São Paulo do que no resto do país.
+Comecei com duas perguntas: quanto da história de um nome da moda cabe numa década, e se o mesmo nome tem ano médio de nascimento mais cedo em São Paulo do que no resto do país (o Brasil sem SP).
 
 ## Em São Paulo os nomes são mais antigos: moda ou migração?
 
-Para cada nome calculei o ano médio de nascimento de quem tem o nome, em SP e no Brasil, usando o ano do meio de cada década. A população de SP é um pouco mais velha que a do país, o que puxaria todos os nomes para trás em SP. Então comparei cada nome com a média de todos os nomes no mesmo lugar:
+Para cada nome calculei o ano médio de nascimento de quem tem o nome, em SP e no resto do país, usando o ano do meio de cada década. O resto do país é o Brasil menos SP, nome a nome e década a década; na primeira versão comparei SP com o Brasil inteiro, que já inclui SP e por isso puxa a diferença para perto de zero. A população de SP é um pouco mais velha que a do resto do país, o que puxaria todos os nomes para trás em SP. Então comparei cada nome com a média de todos os nomes no mesmo lugar:
 
-`(nome em SP − todos em SP) − (nome no Brasil − todos no Brasil)`
+`(nome em SP − todos em SP) − (nome no resto − todos no resto)`
 
 Valor negativo quer dizer que, em SP, o nome é mais antigo do que no resto do país.
 
-Em <!--n:sp_antes-->176<!--/n--> de <!--n:sp_n-->245<!--/n--> nomes com 10 mil pessoas ou mais em SP (<!--n:sp_pct-->71,8<!--/n-->%), o ano médio de nascimento em SP é mais cedo que no resto do país, com diferença mediana de <!--n:sp_mediana-->1,2<!--/n--> ano. O intervalo de 95% dessa proporção (Wilson) vai de <!--n:sp_ic_baixo-->65,9<!--/n-->% a <!--n:sp_ic_alto-->77,1<!--/n-->%, longe dos 50% que se veriam por acaso. O teste do sinal, binomial exato e feito só com a biblioteca padrão do Python, dá p <!--n:sp_p-->menos de 0,001<!--/n-->.
+Em <!--n:sp_antes-->177<!--/n--> de <!--n:sp_n-->245<!--/n--> nomes com 10 mil pessoas ou mais em SP (<!--n:sp_pct-->72,2<!--/n-->%), o ano médio de nascimento em SP é mais cedo que no resto do país, com diferença mediana de <!--n:sp_mediana-->1,6<!--/n--> ano. O intervalo de 95% dessa proporção (Wilson) vai de <!--n:sp_ic_baixo-->66,3<!--/n-->% a <!--n:sp_ic_alto-->77,5<!--/n-->%, longe dos 50% que se veriam por acaso. O teste do sinal, binomial exato e feito só com a biblioteca padrão do Python, dá p <!--n:sp_p-->menos de 0,001<!--/n-->.
 
-O teste mostra que a diferença existe, sem dizer de onde ela vem, e há duas leituras possíveis. Uma é que o nome ficou comum antes em SP. A outra é migração: o Censo registra a UF onde a pessoa morava em 2010, e quem nasceu no Nordeste décadas atrás e foi morar em SP leva um nome que era comum lá, o que puxa o ano médio de SP para trás. As maiores diferenças pesam a favor dessa segunda leitura: entre elas estão Antonia, Francisco, Francisca, Antonio, Cicera e Cicero, nomes muito comuns no Nordeste (`resultados/09_sp_antes_do_brasil.csv`). Com o local de moradia de 2010 não dá para separar as duas.
+O teste mostra que a diferença existe, sem dizer de onde ela vem, e há duas leituras possíveis. Uma é que o nome ficou comum antes em SP. A outra é migração: o Censo registra a UF onde a pessoa morava em 2010, e quem nasceu no Nordeste décadas atrás e foi morar em SP leva um nome que era comum lá, o que puxa o ano médio de SP para trás. As maiores diferenças pesam a favor dessa segunda leitura: entre elas estão Antonia, Francisco, Antonio e Francisca, nomes muito comuns no Nordeste (`resultados/09_sp_antes_do_brasil.csv`). Com o local de moradia de 2010 não dá para separar as duas.
 
 ## Ondas que subiram e sumiram
 
-<!--n:sumiu-->Vera<!--/n--> teve o pico nos <!--n:sumiu_decada-->anos 1950<!--/n-->. Em 2000-2009, o peso do nome entre os nascidos era <!--n:sumiu_pct-->0,8<!--/n-->% do que foi no pico. De 1990-1999 para 2000-2009, <!--n:subiu-->Maria<!--/n--> foi o nome que mais ganhou espaço (de <!--n:subiu_de-->31,7<!--/n--> para <!--n:subiu_para-->64,7<!--/n--> a cada mil nascidos com um dos nomes coletados) e <!--n:caiu-->Jessica<!--/n--> o que mais perdeu (de <!--n:caiu_de-->20,1<!--/n--> para <!--n:caiu_para-->3,9<!--/n-->).
+<!--n:sumiu-->Vera<!--/n--> teve o pico nos <!--n:sumiu_decada-->anos 1950<!--/n-->. Em 2000-2009, o peso do nome entre os nomes coletados era <!--n:sumiu_pct-->0,8<!--/n-->% do que foi no pico. De 1990-1999 para 2000-2009, <!--n:subiu-->Maria<!--/n--> foi o nome que mais ganhou espaço (de <!--n:subiu_de-->31,7<!--/n--> para <!--n:subiu_para-->64,7<!--/n--> por mil entre os nomes coletados) e <!--n:caiu-->Jessica<!--/n--> o que mais perdeu (de <!--n:caiu_de-->20,1<!--/n--> para <!--n:caiu_para-->3,9<!--/n-->).
 
 Há também nomes que pesam muito numa região: <!--n:uf_nome-->Severino<!--/n--> é <!--n:uf_vezes-->10,3<!--/n--> vezes mais comum por habitante na <!--n:uf_sigla-->PB<!--/n--> do que no Brasil.
 
@@ -33,8 +33,8 @@ A lista completa, que o `analise.py` reescreve a cada execução:
 <!-- CONCLUSOES:INICIO -->
 1. Pico mais concentrado: das 458.284 pessoas chamadas Jessica no Censo 2010, 75,6% nasceram nos anos 1990. Se o nome seguisse o mesmo ritmo dos 274 nomes coletados, seriam 17,2% (4,4 vezes menos). Na década seguinte nasceram 80% menos Jessicas.
 2. Entre os 253 nomes com 50.000 pessoas ou mais, 52 tiveram o pico em 2000-2009, a última década do Censo. O mais concentrado deles é Nicole (82,3%), mas a base termina em 2010 e ainda não mostra se esses nomes caíram. Com o ciclo completo, depois de Jessica vem Maiara (59,1% nos anos 1990).
-3. Moda que sumiu: Vera teve o pico nos anos 1950; em 2000-2009 o peso do nome entre os nascidos era só 0,8% do que foi no pico. De 1990-1999 para 2000-2009, o que mais ganhou espaço foi Maria (de 31,7 para 64,7 a cada mil) e o que mais perdeu foi Jessica (de 20,1 para 3,9 a cada mil).
-4. São Paulo contra o Brasil: em SP, 75,9% das Jessicas também nasceram nos anos 1990. Descontando que a população de SP é mais velha, em 176 de 245 nomes (71,8%) o ano médio de nascimento em SP vem antes do Brasil, com mediana de 1,2 ano. O intervalo de 95% dessa proporção vai de 65,9% a 77,1%, bem acima de metade, e o teste do sinal dá p menos de 0,001. Pode ser moda que chegou antes em SP ou migração: o Censo registra a UF onde a pessoa morava em 2010, e entre as maiores diferenças estão nomes muito comuns no Nordeste, como Antonia, Francisco e Francisca. Com esses dados não dá para separar as duas.
+3. Moda que sumiu: Vera teve o pico nos anos 1950; em 2000-2009 o peso do nome entre os nomes coletados era só 0,8% do que foi no pico. De 1990-1999 para 2000-2009, o que mais ganhou espaço foi Maria (de 31,7 para 64,7 por mil entre os nomes coletados) e o que mais perdeu foi Jessica (de 20,1 para 3,9).
+4. São Paulo contra o resto do país: em SP, 75,9% das Jessicas também nasceram nos anos 1990. Descontando que a população de SP é mais velha, em 177 de 245 nomes (72,2%) o ano médio de nascimento em SP vem antes do resto do país (Brasil menos SP), com mediana de 1,6 ano. O intervalo de 95% dessa proporção vai de 66,3% a 77,5%, bem acima de metade, e o teste do sinal dá p menos de 0,001. Pode ser moda que chegou antes em SP ou migração: o Censo registra a UF onde a pessoa morava em 2010, e entre as maiores diferenças estão nomes muito comuns no Nordeste, como Antonia, Francisco e Francisca. Com esses dados não dá para separar as duas.
 5. Onde o nome é regional: Severino é o nome (com 50.000 pessoas ou mais) mais concentrado numa UF: em PB é 10,3 vezes mais comum, por habitante, do que no Brasil.
 6. Base: 274 nomes cobrem 99,7 milhões de pessoas, 52,3% da população recenseada em 2010. Os 600 rankings nacionais refeitos em SQL a partir da tabela fato batem com os publicados pela API em 600 posições.
 <!-- CONCLUSOES:FIM -->

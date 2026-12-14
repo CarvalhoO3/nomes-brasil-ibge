@@ -158,23 +158,31 @@ def rodar_consultas(con):
 # ---------- 3. estatística em Python: o ano médio é mais cedo em São Paulo? ----------
 
 def sp_antes_do_brasil(con):
-    """Ano médio de nascimento de cada nome em SP e no Brasil.
+    """Ano médio de nascimento de cada nome em SP e no resto do país.
 
+    O resto do país é o Brasil menos SP, nome a nome e década a década: comparar
+    SP com o Brasil inteiro seria comparar SP com uma conta que já inclui SP.
     O Censo conta quem estava vivo em 2010, e a população de SP é um pouco mais
-    velha que a do Brasil. Para não confundir isso com moda, cada ano médio é
+    velha que a do resto do país. Para não confundir isso com moda, cada ano médio é
     comparado com o ano médio de todos os nomes coletados no mesmo lugar:
-        diferença = (nome em SP - todos em SP) - (nome no Brasil - todos no Brasil)
-    Negativo = o nome é, em SP, mais "antigo" do que no Brasil (moda que chegou
+        diferença = (nome em SP - todos em SP) - (nome no resto - todos no resto)
+    Negativo = o nome é, em SP, mais "antigo" do que no resto do país (moda que chegou
     antes ou migração; o Censo 2010 não separa as duas).
     Teste do sinal (binomial exato): se não houvesse diferença, cada nome teria
     50% de chance de cair de cada lado.
     """
     f = pd.read_sql_query("""
-        SELECT f.nome_id, n.exibicao AS nome, f.local_id, d.inicio, f.frequencia
+        SELECT f.nome_id, n.exibicao AS nome, f.local_id, f.decada_id, d.inicio, f.frequencia
         FROM fato_frequencia f
         JOIN dim_decada d ON d.decada_id = f.decada_id
         JOIN dim_nome n   ON n.nome_id = f.nome_id
         WHERE f.sexo = 'T' AND f.local_id IN ('BR', '35')""", con)
+    resto = f[f["local_id"] == "BR"].merge(
+        f.loc[f["local_id"] == "35", ["nome_id", "decada_id", "frequencia"]],
+        on=["nome_id", "decada_id"], how="left", suffixes=("", "_sp"))
+    resto["frequencia"] = resto["frequencia"] - resto["frequencia_sp"].fillna(0)
+    resto["local_id"] = "RESTO"
+    f = pd.concat([f, resto[f.columns]], ignore_index=True)
     # meio de cada década; "antes de 1930" vira 1925 nos dois lugares (mesma regra dos dois lados)
     f["ano"] = f["inicio"].fillna(1920) + 5
     f["peso"] = f["ano"] * f["frequencia"]
@@ -187,11 +195,11 @@ def sp_antes_do_brasil(con):
         "nome": tab.index,
         "pessoas_br": tab[("frequencia", "BR")].values,
         "pessoas_sp": tab[("frequencia", "35")].values,
-        "ano_medio_br": tab[("ano_medio", "BR")].round(1).values,
+        "ano_medio_resto": tab[("ano_medio", "RESTO")].round(1).values,
         "ano_medio_sp": tab[("ano_medio", "35")].round(1).values,
     })
     df["diferenca_anos"] = ((tab[("ano_medio", "35")] - geral["35"])
-                            - (tab[("ano_medio", "BR")] - geral["BR"])).round(2).values
+                            - (tab[("ano_medio", "RESTO")] - geral["RESTO"])).round(2).values
     df = df[df["pessoas_sp"] >= 10_000].sort_values("diferenca_anos").reset_index(drop=True)
     df.to_csv(RESULTADOS / "09_sp_antes_do_brasil.csv", index=False, encoding="utf-8-sig")
 
@@ -208,7 +216,7 @@ def sp_antes_do_brasil(con):
     return df, {"n": n, "antes": antes, "depois": depois, "p": p,
             "ic_baixo": centro - margem, "ic_alto": centro + margem,
                 "mediana": float(df["diferenca_anos"].median()),
-                "media_geral_br": float(geral["BR"]), "media_geral_sp": float(geral["35"])}
+                "media_geral_resto": float(geral["RESTO"]), "media_geral_sp": float(geral["35"])}
 
 
 # ---------- 4. números e conclusões ----------
@@ -309,13 +317,13 @@ def calcular_numeros(r, est, bruto):
         f"Com o ciclo completo, depois de {t['lider']} vem {t['segundo']} ({t['segundo_pct']}% nos "
         f"{t['segundo_decada']}).",
         f"Moda que sumiu: {t['sumiu']} teve o pico nos {t['sumiu_decada']}; em 2000-2009 o peso do nome "
-        f"entre os nascidos era só {t['sumiu_pct']}% do que foi no pico. De 1990-1999 para 2000-2009, o "
-        f"que mais ganhou espaço foi {t['subiu']} (de {t['subiu_de']} para {t['subiu_para']} a cada mil) e o "
-        f"que mais perdeu foi {t['caiu']} (de {t['caiu_de']} para {t['caiu_para']} a cada mil).",
-        f"São Paulo contra o Brasil: em SP, {t['lider_sp_pct']}% das {t['lider']}s "
+        f"entre os nomes coletados era só {t['sumiu_pct']}% do que foi no pico. De 1990-1999 para 2000-2009, o "
+        f"que mais ganhou espaço foi {t['subiu']} (de {t['subiu_de']} para {t['subiu_para']} por mil entre os nomes coletados) e o "
+        f"que mais perdeu foi {t['caiu']} (de {t['caiu_de']} para {t['caiu_para']}).",
+        f"São Paulo contra o resto do país: em SP, {t['lider_sp_pct']}% das {t['lider']}s "
         f"também nasceram nos {t['lider_decada']}. Descontando que a população de SP é mais velha, em "
         f"{t['sp_antes']} de {t['sp_n']} nomes ({t['sp_pct']}%) o ano médio de nascimento em SP vem antes "
-        f"do Brasil, com mediana de {t['sp_mediana']} ano. O intervalo de 95% dessa proporção vai de "
+        f"do resto do país (Brasil menos SP), com mediana de {t['sp_mediana']} ano. O intervalo de 95% dessa proporção vai de "
         f"{t['sp_ic_baixo']}% a {t['sp_ic_alto']}%, bem acima de metade, e o teste do sinal dá p {t['sp_p']}. "
         f"Pode ser moda que chegou antes em SP ou migração: o Censo registra a UF onde a pessoa morava em 2010, "
         f"e entre as maiores diferenças estão nomes muito comuns no Nordeste, como Antonia, Francisco e Francisca. "
@@ -429,11 +437,11 @@ def graficos(r, painel, est_df, t):
     ax.axvline(0, color=TINTA, linestyle=(0, (3, 3)), linewidth=1)
     ax.set_xticks(caixas)
     ax.set_xticklabels([f"{c}" if abs(c) < 6 else ("-6 ou menos" if c < 0 else "6 ou mais") for c in caixas], fontsize=8.5)
-    ax.set_xlabel("Anos de diferença no ano médio de nascimento (SP menos Brasil, já descontada a idade)")
+    ax.set_xlabel("Anos de diferença no ano médio de nascimento (SP menos resto do país, já descontada a idade)")
     ax.set_ylabel("Nomes")
     ax.grid(axis="y", color="#e6e9ed")
     ax.set_axisbelow(True)
-    ax.set_title(f"Em {t['sp_antes']} de {t['sp_n']} nomes, SP tem o ano médio antes do Brasil (barras azuis)")
+    ax.set_title(f"Em {t['sp_antes']} de {t['sp_n']} nomes, SP tem o ano médio antes do resto do país (barras azuis)")
     salvar(fig, "sp_antes_do_brasil.png")
 
     # 4. modas que sumiram
@@ -527,7 +535,7 @@ def dados_painel(con, r, est_df, est):
                   for v in ult.sort_values("variacao_por_mil", ascending=False).head(15).itertuples()],
         "caiu": [{"n": v.nome, "de": float(v.por_mil_anterior), "para": float(v.por_mil), "dif": float(v.variacao_por_mil)}
                  for v in ult.sort_values("variacao_por_mil").head(15).itertuples()],
-        "sp": [{"n": s.nome, "dif": float(s.diferenca_anos), "br": float(s.ano_medio_br), "sp": float(s.ano_medio_sp)}
+        "sp": [{"n": s.nome, "dif": float(s.diferenca_anos), "resto": float(s.ano_medio_resto), "sp": float(s.ano_medio_sp)}
                for s in est_df.itertuples()],
     }
 
@@ -577,7 +585,7 @@ def main():
 
     for nome, df in r.items():
         print(f"\n{nome}: {len(df)} linhas\n{df.head(8).to_string(index=False)}")
-    print(f"\nSP antes do Brasil: {est['antes']} de {est['n']} nomes; depois: {est['depois']}; "
+    print(f"\nSP antes do resto do país: {est['antes']} de {est['n']} nomes; depois: {est['depois']}; "
           f"mediana {est['mediana']:.2f} anos; teste do sinal p = {est['p']:.2e}")
 
     t, conclusoes = calcular_numeros(r, est, bruto)
