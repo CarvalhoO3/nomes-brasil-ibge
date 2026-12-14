@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nomes do Brasil: como um nome vira moda e some | Luan Carvalho</title>
+<meta name="description" content="Painel com $nomes nomes do Censo 2010 (API de Nomes do IBGE): curva por década, ranking de cada década, SP contra o Brasil e mapa por UF.">
+<meta name="theme-color" content="#ECEEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
+   cobalto para ação e marca-texto amarelo só no dado que importa.
+   Detalhe próprio deste painel: colunas por década com o "ritmo esperado" tracejado. */
+:root {
+  --papel: #ECEEE9;
+  --papel-2: #E1E5DE;
+  --folha: #F7F8F5;
+  --tinta: #18202D;
+  --grafite: #475163;
+  --linha: rgba(24, 32, 45, 0.16);
+  --linha-forte: rgba(24, 32, 45, 0.32);
+  --cobalto: #2B45D8;
+  --cobalto-escuro: #1F34AE;
+  --terracota: #C2410C;
+  --marca-texto: #F2C230;
+  --abaixo: #7D8696;
+
+  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --pequeno: 0.875rem;
+  --mini: 0.8125rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --display: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+  --numero: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+
+  --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
+  --largura: 78rem;
+  --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  --raio: 6px;
+
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* números tabulares só onde os valores se alinham (nesta fonte a pontuação também fica larga) */
+td.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--marca-texto); color: var(--tinta); }
+a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
+.pular:focus { top: 1rem; color: var(--papel); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabeçalho */
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 86%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.marca:hover { color: var(--tinta); }
+.marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
+.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.nav-secao { display: none; }
+@media (min-width: 52rem) { .nav-secao { display: list-item; } }
+@media (max-width: 24rem) { .marca small { display: none; } }
+
+.miolo { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+/* Topo */
+.topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
+.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
+.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
+.grifo {
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Assinatura: de cada 100 reclamações */
+.cem { margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.cem h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 1.1rem; }
+.faixa { display: flex; gap: 2px; height: 3.25rem; border-radius: 4px; overflow: hidden; transform-origin: left; animation: crescer 900ms var(--saida) both; }
+.faixa > span { display: block; height: 100%; }
+.p-resolveu { background: var(--marca-texto); }
+.p-nao { background: var(--tinta); }
+.p-silencio { background: repeating-linear-gradient(135deg, var(--papel-2) 0 6px, #C5CBC0 6px 8px); box-shadow: inset 0 0 0 1px var(--linha); }
+@keyframes crescer { from { transform: scaleX(0); } to { transform: none; } }
+.faixa-legenda { display: grid; gap: 0.75rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.faixa-legenda li { display: grid; grid-template-columns: 0.9rem 1fr; gap: 0.6rem; align-items: start; font-size: var(--pequeno); color: var(--grafite); line-height: 1.4; }
+.faixa-legenda i { width: 0.9rem; height: 0.9rem; border-radius: 2px; margin-top: 0.35rem; }
+.faixa-legenda b { display: block; font-size: 1.375rem; color: var(--tinta); letter-spacing: -0.02em; line-height: 1.15; }
+.cem-nota { margin: 1.1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--linha); font-size: var(--pequeno); color: var(--grafite); max-width: none; }
+.cem-nota strong { color: var(--tinta); }
+@media (min-width: 40rem) { .faixa-legenda { grid-template-columns: repeat(3, 1fr); } }
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+.indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
+.ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
+.ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 28ch; }
+
+/* Seções: pergunta e resposta à esquerda, a prova à direita */
+.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
+.resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
+.secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
+@media (min-width: 62rem) {
+  .secao { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .secao-cabeca { position: sticky; top: 5rem; align-self: start; }
+}
+
+.painel { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); min-width: 0; }
+.painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.painel-titulo { margin: 0 0 0.75rem; font-size: var(--pequeno); font-weight: 650; max-width: none; }
+.painel-titulo span { display: block; font-weight: 450; color: var(--grafite); }
+
+/* Controles */
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.alternar legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chip {
+  min-height: 44px; padding: 0 0.75rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 40%, transparent); background: transparent; color: var(--tinta);
+  font: inherit; font-size: var(--mini); font-weight: 600; cursor: pointer;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida), border-color var(--rapido);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: var(--mini); color: var(--grafite); cursor: pointer; }
+.opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--cobalto); margin: 0; }
+.campo { display: grid; gap: 0.35rem; min-width: 0; }
+.campo label { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+select, input[type="search"] {
+  min-height: 44px; width: 100%; padding: 0 0.85rem;
+  font: inherit; font-size: 0.9375rem; color: var(--tinta);
+  background: var(--papel); border: 1.5px solid var(--linha-forte); border-radius: var(--raio);
+  transition: border-color var(--rapido);
+}
+select:hover, input[type="search"]:hover { border-color: var(--tinta); }
+
+/* Barras horizontais em HTML: crescem do zero e mudam de tamanho ao trocar a medida */
+.barras { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.barra {
+  display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; gap: 0.15rem 0.75rem; align-items: center;
+  width: 100%; padding: 0.4rem 0.5rem; border: 0; border-radius: 4px; background: transparent;
+  font: inherit; color: inherit; text-align: left;
+  transition: background-color var(--rapido);
+}
+button.barra { cursor: pointer; }
+.barra:hover, .barra.ativa { background: var(--papel-2); }
+.barra.ativa .barra-nome { font-weight: 700; }
+.barra-nome { grid-column: 1 / -1; font-size: var(--mini); line-height: 1.3; }
+.barra-trilho { position: relative; height: 0.85rem; }
+.barra-cheia { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; background: var(--cobalto); transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
+.barra-cheia.abaixo { background: var(--abaixo); }
+.barra-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.barra-media { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; border-left: 2px dashed var(--tinta); }
+.barra-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
+@media (min-width: 40rem) {
+  .barras.largas .barra { grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr) 4.5rem; }
+  .barras.largas .barra-nome { grid-column: auto; text-align: right; }
+}
+.legenda-media { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1rem 0 0; font-size: var(--mini); color: var(--grafite); }
+.legenda-media span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda-media i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; }
+.legenda-media i.tracejado { width: 0; height: 1rem; border-left: 2px dashed var(--tinta); border-radius: 0; }
+
+/* Colunas verticais (dias de resposta, meses) */
+.colunas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; align-items: end; height: 15rem; margin: 0; padding: 1.5rem 0 0; list-style: none; border-bottom: 1px solid var(--linha-forte); }
+.coluna { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 3px 3px 0 0; }
+.coluna:hover .coluna-cheia, .coluna:focus-visible .coluna-cheia { filter: brightness(1.2); }
+.coluna-cheia { width: 100%; height: 100%; background: var(--cobalto); border-radius: 3px 3px 0 0; transform-origin: bottom; transition: transform 520ms var(--saida); }
+.coluna-cheia.fora { background: var(--abaixo); }
+.coluna-valor { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.6875rem; font-weight: 700; white-space: nowrap; }
+.coluna-valor.esconde-celular { display: none; }
+@media (min-width: 40rem) { .coluna-valor.esconde-celular { display: block; } }
+.eixo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 0.35rem 0 0; padding: 0; list-style: none; font-size: 0.6875rem; color: var(--grafite); text-align: center; line-height: 1.2; white-space: pre-line; }
+.eixo-titulo { margin: 0.5rem 0 0; font-size: var(--mini); color: var(--grafite); text-align: center; max-width: none; }
+
+/* Dica flutuante */
+.dica {
+  position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  opacity: 0; transition: opacity 120ms;
+}
+.dica.visivel { opacity: 1; }
+.dica b { display: block; font-size: var(--pequeno); margin-bottom: 0.15rem; }
+
+/* Comparador */
+.comparar-controles { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+@media (min-width: 44rem) { .comparar-controles { grid-template-columns: 2fr 1fr; align-items: end; } }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr)); gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.cartoes li { padding: 0.85rem 0.9rem; background: var(--papel); border-radius: 4px; }
+@media (min-width: 75rem) { .cartoes { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 30rem) { .cartoes { grid-template-columns: 1fr 1fr; } .cartoes li:first-child { grid-column: 1 / -1; } }
+.c-rotulo { display: block; font-size: var(--mini); color: var(--grafite); line-height: 1.3; }
+.c-valor { display: block; font-size: 1.5rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; margin: 0.2rem 0; }
+.c-geral { display: block; font-size: 0.75rem; color: var(--grafite); line-height: 1.4; }
+.sinal { font-weight: 700; color: var(--tinta); }
+.ranking { font-size: var(--pequeno); color: var(--grafite); margin: 0 0 1rem; max-width: none; }
+.ranking strong { color: var(--tinta); }
+
+/* Tabelas: cabeçalho fixo, números à direita, rolagem própria */
+.tabela-rolagem { overflow: auto; max-height: 34rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; font-size: var(--mini); }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--papel-2); text-align: left; font-weight: 650; color: var(--grafite); line-height: 1.25; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+th button { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-height: 44px; padding: 0.35rem 0.55rem; text-align: inherit; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--tinta); }
+th .seta { display: inline-block; width: 0.8em; font-size: 0.8em; }
+th.num, td.num { text-align: right; }
+th.num button { justify-content: flex-end; }
+td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+tbody tr:hover { background: var(--papel); }
+td.nome { min-width: 9rem; }
+td.mini-barra { min-width: 6.5rem; font-weight: 650; }
+.trilho { position: relative; display: block; height: 0.5rem; margin-top: 0.3rem; background: var(--papel-2); border-radius: 2px; }
+.trilho > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--cobalto); }
+.trilho > span.abaixo { background: var(--abaixo); }
+.trilho > i { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--tinta); }
+.vazio { padding: 1.5rem 0.75rem; text-align: center; color: var(--grafite); }
+.nota-tabela { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary:hover { text-decoration: underline; }
+
+/* Imagens de reserva: aparecem só sem JavaScript */
+.reserva-img { display: block; width: 100%; height: auto; border-radius: 4px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.com-js .reserva-img { display: none; }
+
+/* Como foi feito */
+.feito { display: grid; margin: 0; }
+.feito > div { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.feito > div:last-child { border-bottom: 1px solid var(--linha); }
+.feito dt { font-weight: 700; }
+.feito dd { margin: 0; color: var(--grafite); }
+@media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem 1fr; } }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.15rem;
+  border: 1.5px solid var(--tinta); border-radius: 999px; color: var(--tinta); background: transparent;
+  font-weight: 600; font-size: var(--pequeno); text-decoration: none;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida);
+}
+.botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
+.botao:active { transform: scale(0.97); }
+.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
+.rodape p { margin: 0; max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .comparar-controles, .acoes { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+
+/* ---------- Próprio deste painel ---------- */
+/* números grandes dentro de texto corrido */
+.ind-valor, .c-valor, .chamada-freq, .uf-valor { font-variant-numeric: tabular-nums; }
+
+/* Assinatura: as colunas da Jéssica no topo, com o "ritmo esperado" marcado em cada década */
+.assinatura { display: grid; gap: 1.25rem 2.5rem; margin: 2.25rem 0 0; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+@media (min-width: 62rem) { .assinatura { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: end; } }
+.assinatura h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 0.75rem; }
+.numero-gigante { display: block; font-size: clamp(3.5rem, 2rem + 6vw, 6.5rem); font-weight: 800; letter-spacing: -0.05em; line-height: 0.9; margin: 0 0 0.75rem; }
+.assinatura p { font-size: var(--pequeno); color: var(--grafite); max-width: 42ch; }
+.assinatura p strong { color: var(--tinta); }
+
+/* colunas por década com marca do esperado */
+.decadas { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; align-items: end; height: 14rem; margin: 0; padding: 1.5rem 0 0; list-style: none; border-bottom: 1px solid var(--linha-forte); }
+.decadas.baixa { height: 11rem; }
+.decada { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 3px 3px 0 0; outline-offset: 2px; }
+.decada .coluna-cheia { background: var(--cobalto); }
+.decada.pico .coluna-cheia { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.decada:hover .coluna-cheia, .decada:focus-visible .coluna-cheia { filter: brightness(1.12); }
+.esperado { position: absolute; left: -2px; right: -2px; height: 0; border-top: 2px dashed var(--tinta); pointer-events: none; }
+.decada .coluna-valor { font-size: 0.75rem; }
+.eixo-decadas { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; margin: 0.35rem 0 0; padding: 0; list-style: none; font-size: 0.6875rem; color: var(--grafite); text-align: center; line-height: 1.2; }
+.legenda-media i.tracejado-h { width: 1.1rem; height: 0; border-top: 2px dashed var(--tinta); border-radius: 0; }
+.legenda-media i.pico { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+
+/* Busca */
+.busca-linha { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
+@media (min-width: 44rem) { .busca-linha { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
+.sugestoes { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 1.25rem; padding: 0; list-style: none; align-items: center; }
+.sugestoes > span { font-size: var(--mini); color: var(--grafite); margin-right: 0.25rem; }
+.aviso { margin: 0 0 1rem; padding: 0.85rem 1rem; border-radius: 4px; background: var(--papel); border-left: 3px solid var(--cobalto); font-size: var(--pequeno); max-width: none; }
+.aviso[hidden] { display: none; }
+.nome-titulo { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem); font-weight: 800; letter-spacing: -0.035em; margin: 0 0 0.25rem; }
+.nome-frase { margin: 0 0 1rem; font-size: 1rem; max-width: 60ch; }
+.grade-busca { display: grid; gap: 1.25rem; }
+@media (min-width: 62rem) { .grade-busca { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.bloco { min-width: 0; }
+.bloco-cabeca { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.5rem; }
+.bloco-cabeca .painel-titulo { margin: 0; }
+
+/* gráfico de linhas em SVG (Brasil x SP) */
+.linhas { width: 100%; height: auto; display: block; overflow: visible; }
+.linhas .grade { stroke: rgba(24, 32, 45, 0.1); stroke-width: 1; }
+.linhas .eixo-txt { font-size: 11px; fill: var(--grafite); font-family: var(--fonte); }
+.linhas .serie { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.linhas .s-br { stroke: var(--cobalto); }
+.linhas .s-sp { stroke: var(--terracota); stroke-dasharray: 6 4; }
+.linhas .p-br { fill: var(--cobalto); stroke: var(--folha); stroke-width: 2; }
+.linhas .p-sp { fill: var(--terracota); stroke: var(--folha); stroke-width: 2; }
+.linhas .rotulo-serie { font-size: 12px; font-weight: 700; font-family: var(--fonte); }
+.linhas .alvo { fill: transparent; cursor: crosshair; }
+.linhas .alvo:focus-visible { outline: none; }
+.linhas .alvo:focus-visible + .mira, .linhas .mira.on { opacity: 1; }
+.linhas .mira { stroke: var(--tinta); stroke-width: 1; opacity: 0; pointer-events: none; }
+.legenda-media i.linha-br { height: 3px; background: var(--cobalto); }
+.legenda-media i.linha-sp { height: 0; border-top: 3px dashed var(--terracota); border-radius: 0; }
+
+/* mapa em ladrilhos das UFs */
+.mapa { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; max-width: 24rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.mapa li { aspect-ratio: 1; }
+.uf { display: grid; place-content: center; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 4px; font: inherit; font-size: 0.75rem; font-weight: 700; line-height: 1.1; text-align: center; cursor: default; color: var(--tinta); transition: transform var(--rapido) var(--saida); }
+.uf small { display: block; font-size: 0.625rem; font-weight: 600; opacity: 0.85; }
+.uf:hover { transform: scale(1.06); }
+.uf.s1 { background: #E4E8FA; } .uf.s2 { background: #C3CCF4; } .uf.s3 { background: #8E9EEA; }
+.uf.s4 { background: #4A62DF; color: #fff; } .uf.s5 { background: #1F34AE; color: #fff; }
+.escala { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin: 0.75rem 0 0; padding: 0; list-style: none; font-size: var(--mini); color: var(--grafite); }
+.escala li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.escala i { width: 0.9rem; height: 0.9rem; border-radius: 2px; }
+.mapa-e-lista { display: grid; gap: 1.25rem; }
+@media (min-width: 44rem) { .mapa-e-lista { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); align-items: start; } }
+.top-ufs { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; font-size: var(--pequeno); }
+.top-ufs li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; gap: 0.5rem; align-items: baseline; padding: 0.45rem 0; border-bottom: 1px solid var(--linha); }
+.top-ufs b { font-size: 1rem; }
+.top-ufs span { color: var(--grafite); }
+
+/* Lista de chamada */
+.chamada-controles { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+@media (min-width: 44rem) { .chamada-controles { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); align-items: end; } }
+.chamada { margin: 0; padding: 0; list-style: none; counter-reset: chamada; columns: 1; column-gap: 2rem; }
+@media (min-width: 48rem) { .chamada { columns: 2; } }
+.chamada li { break-inside: avoid; display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: 0.15rem 0.6rem; align-items: center; padding: 0.35rem 0; border-bottom: 1px solid var(--linha); }
+.chamada-pos { font-size: var(--pequeno); font-weight: 700; color: var(--grafite); text-align: right; font-variant-numeric: tabular-nums; }
+.chamada-nome { justify-self: start; min-height: 44px; padding: 0 0.4rem; margin-left: -0.4rem; border: 0; border-radius: 4px; background: transparent; font: inherit; font-weight: 650; color: var(--tinta); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--linha-forte); text-underline-offset: 0.2em; transition: background-color var(--rapido); }
+.chamada-nome:hover { background: var(--papel-2); text-decoration-color: var(--tinta); }
+.chamada-nome:active { transform: scale(0.97); }
+.chamada-freq { font-size: var(--mini); color: var(--grafite); text-align: right; white-space: nowrap; }
+.chamada-trilho { grid-column: 2 / -1; height: 0.4rem; background: var(--papel-2); border-radius: 2px; overflow: hidden; }
+.chamada-trilho span { display: block; height: 100%; background: var(--cobalto); transform-origin: left; transition: transform 420ms var(--saida); }
+.mov { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.4rem; border-radius: 999px; font-size: 0.6875rem; font-weight: 700; background: var(--papel-2); color: var(--tinta); vertical-align: 0.1em; }
+.mov.novo { background: var(--marca-texto); }
+.select-compacto { max-width: 14rem; }
+
+/* Pipeline em "Como foi feito" */
+.trilha { display: grid; gap: 0.5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; counter-reset: passo; }
+@media (min-width: 52rem) { .trilha { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.trilha li { position: relative; padding: 0.85rem 0.9rem; background: var(--folha); border: 1px solid var(--linha); border-radius: 4px; font-size: var(--mini); color: var(--grafite); line-height: 1.45; }
+.trilha li b { display: block; font-size: var(--pequeno); color: var(--tinta); margin-bottom: 0.15rem; }
+.trilha li::before { counter-increment: passo; content: counter(passo); position: absolute; top: 0.6rem; right: 0.75rem; font-size: 0.75rem; font-weight: 700; color: var(--cobalto); }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.875em; background: var(--papel-2); padding: 0.05em 0.3em; border-radius: 3px; }
+</style>
+<noscript><style>.so-com-js { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <span>Luan Carvalho <small>· portfólio</small></span>
+  </a>
+  <nav aria-label="Seções do painel">
+    <ul>
+      <li class="nav-secao"><a href="#modas">Modas</a></li>
+      <li class="nav-secao"><a href="#busca">Busque um nome</a></li>
+      <li class="nav-secao"><a href="#chamada">Lista de chamada</a></li>
+      <li class="nav-secao"><a href="#como-foi-feito">Como foi feito</a></li>
+      <li><a href="https://github.com/CarvalhoO3/nomes-brasil-ibge">Código</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo" class="miolo">
+  <section class="topo" aria-labelledby="titulo">
+    <p class="sobrelinha">Quem nasceu em cada década, segundo o Censo 2010</p>
+    <h1 id="titulo">Como um nome vira moda e some</h1>
+    <p class="lide">O Censo 2010 contou $lider_pessoas pessoas chamadas $lider. <span class="grifo">$lider_pct% delas nasceram nos $lider_decada</span>. Na década seguinte nasceram $lider_queda% menos. Nenhum outro nome comum com o ciclo completo concentrou tanto o pico.</p>
+
+    <div class="assinatura" role="group" aria-labelledby="ass-titulo">
+      <div>
+        <h2 id="ass-titulo">Em que década nasceram as pessoas chamadas $lider</h2>
+        <span class="numero-gigante">$lider_pct%</span>
+        <p>nos $lider_decada. Se o nome seguisse o ritmo dos $nomes nomes coletados (linha tracejada), seriam <strong>$lider_esperado%</strong>: o pico é <strong>$lider_vezes vezes</strong> o esperado.</p>
+        <p>O tracejado existe porque o Censo conta quem estava vivo em 2010: décadas recentes têm mais gente para qualquer nome.</p>
+      </div>
+      <div>
+        <ul class="decadas so-com-js" id="graf-hero" aria-label="Parte das pessoas chamadas $lider nascidas em cada década"></ul>
+        <ul class="eixo-decadas so-com-js" id="eixo-hero" aria-hidden="true"></ul>
+        <div class="legenda-media so-com-js"><span><i class="pico"></i>década de pico</span><span><i style="background: var(--cobalto)"></i>outras décadas</span><span><i class="tracejado-h"></i>ritmo dos nomes coletados</span></div>
+        <img class="reserva-img" src="graficos/modas_por_decada.png" alt="Parte das pessoas com cada nome nascida em cada década: $lider, $sumiu, $recente e Maria" loading="lazy">
+      </div>
+    </div>
+
+    <ul class="indicadores" aria-label="Indicadores da base">
+      <li><span class="ind-rotulo">Nomes na base</span><span class="ind-valor">$nomes</span><span class="ind-contexto">Cobrem $pessoas_cobertas de pessoas, $pct_cobertura% da população de 2010.</span></li>
+      <li><span class="ind-rotulo">Pico de $lider</span><span class="ind-valor">$lider_vezes<small>x</small></span><span class="ind-contexto">o esperado para a década. $lider_pct% nasceram nos $lider_decada.</span></li>
+      <li><span class="ind-rotulo">SP sai na frente</span><span class="ind-valor">$sp_pct<small>%</small></span><span class="ind-contexto">dos nomes têm ano médio de nascimento antes em SP ($sp_antes de $sp_n).</span></li>
+      <li><span class="ind-rotulo">Rankings conferidos</span><span class="ind-valor">$rankings_br_iguais<small>de $rankings_br</small></span><span class="ind-contexto">posições nacionais refeitas em SQL batem com a API.</span></li>
+    </ul>
+  </section>
+
+  <section class="secao" id="modas" aria-labelledby="s1">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 1</span>
+      <h2 id="s1">Que nomes tiveram o pico mais concentrado?</h2>
+      <p class="resposta"><strong>$lider</strong>, com $lider_pct% das pessoas nascidas numa só década. Depois vem $segundo ($segundo_pct% nos $segundo_decada).</p>
+      <p class="apoio">$n_pico_2000 dos $n_grandes nomes com $min_pessoas pessoas ou mais tiveram o pico em 2000-2009. O maior é $recente ($recente_pct%), mas o Censo termina em 2010 e ainda não mostra se esses nomes caíram.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="visao-conc">
+          <legend>Quais nomes mostrar</legend>
+          <button type="button" class="chip" data-visao="completo" aria-pressed="true">Pico até 1999</button>
+          <button type="button" class="chip" data-visao="recente" aria-pressed="false">Pico em 2000-2009</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="conc-titulo" aria-live="polite"></p>
+      <ul class="barras largas" id="graf-conc" aria-describedby="conc-titulo"></ul>
+      <div class="legenda-media so-com-js" id="conc-legenda"></div>
+      <img class="reserva-img" src="graficos/pico_concentrado.png" alt="Nomes com o pico mais concentrado numa década" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="sp" aria-labelledby="s2">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 2</span>
+      <h2 id="s2">A moda chega antes em São Paulo?</h2>
+      <p class="resposta">Um pouco. Em <strong>$sp_antes de $sp_n nomes</strong> o ano médio de nascimento em SP vem antes do Brasil, com mediana de $sp_mediana ano.</p>
+      <p class="apoio">A conta já desconta que SP tem população mais velha. Com 95% de confiança, a fatia de nomes que chegaram antes em SP fica entre $sp_ic_baixo% e $sp_ic_alto% (teste do sinal: p $sp_p). O Censo registra a UF onde a pessoa morava em 2010, então a migração pode explicar parte disso. Para $lider, SP e Brasil quase empatam ($lider_sp_pct% e $lider_pct% no pico).</p>
+    </div>
+    <div class="painel">
+      <p class="painel-titulo so-com-js">Quantos nomes em cada diferença de ano médio<span>SP menos Brasil, em anos, já descontada a idade. Negativo: o nome é mais antigo em SP.</span></p>
+      <ul class="colunas so-com-js" id="graf-sp" aria-label="Distribuição da diferença entre SP e Brasil"></ul>
+      <ul class="eixo so-com-js" id="eixo-sp" aria-hidden="true"></ul>
+      <p class="eixo-titulo so-com-js">Anos de diferença (SP menos Brasil)</p>
+      <div class="legenda-media so-com-js"><span><i style="background: var(--cobalto)"></i>mais antigo em SP</span><span><i style="background: var(--abaixo)"></i>mais antigo no Brasil</span></div>
+      <img class="reserva-img" src="graficos/sp_antes_do_brasil.png" alt="Distribuição da diferença de ano médio de nascimento entre SP e Brasil" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="sumiram" aria-labelledby="s3">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 3</span>
+      <h2 id="s3">Que nomes sumiram e quais tomaram o lugar?</h2>
+      <p class="resposta"><strong>$sumiu</strong> teve o pico nos $sumiu_decada. Em 2000-2009, o peso do nome entre os nascidos era só $sumiu_pct% do que foi no pico.</p>
+      <p class="apoio">De 1990-1999 para 2000-2009, $subiu foi o que mais ganhou espaço (de $subiu_de para $subiu_para a cada mil nascidos com um dos nomes coletados) e $caiu o que mais perdeu (de $caiu_de para $caiu_para).</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="visao-sumiu">
+          <legend>Recorte</legend>
+          <button type="button" class="chip" data-visao="sumiu" aria-pressed="true">Sumiram</button>
+          <button type="button" class="chip" data-visao="subiu" aria-pressed="false">Mais ganharam</button>
+          <button type="button" class="chip" data-visao="caiu" aria-pressed="false">Mais perderam</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="sumiu-titulo" aria-live="polite"></p>
+      <ul class="barras largas" id="graf-sumiu" aria-describedby="sumiu-titulo"></ul>
+      <img class="reserva-img" src="graficos/modas_que_sumiram.png" alt="Modas que sumiram" loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="busca" aria-labelledby="s4">
+    <div class="secao-cabeca">
+      <span class="num">Ferramenta</span>
+      <h2 id="s4">Busque um nome</h2>
+      <p class="resposta">Veja a curva por década, a diferença entre homens e mulheres, SP contra o Brasil e onde o nome é mais comum.</p>
+      <p class="apoio">A busca cobre os $nomes nomes coletados (os que aparecem em algum ranking da API). A API devolve os nomes sem acento: busque "Joao" ou "João", tanto faz.</p>
+    </div>
+    <div class="painel">
+      <div class="so-com-js">
+        <form class="busca-linha" id="form-busca" role="search">
+          <div class="campo">
+            <label for="campo-nome">Nome</label>
+            <input type="search" id="campo-nome" list="lista-nomes" placeholder="Ex.: Jessica, Vera, Lucas" autocomplete="off" spellcheck="false">
+            <datalist id="lista-nomes"></datalist>
+          </div>
+          <button type="submit" class="botao botao-principal">Ver o nome</button>
+        </form>
+        <div class="sugestoes" id="sugestoes"><span>Experimente:</span></div>
+        <p class="aviso" id="aviso-busca" role="status" hidden></p>
+
+        <h3 class="nome-titulo" id="nome-titulo" tabindex="-1"></h3>
+        <p class="nome-frase" id="nome-frase"></p>
+        <ul class="cartoes" id="cartoes-nome"></ul>
+
+        <div class="grade-busca">
+          <div class="bloco">
+            <div class="bloco-cabeca">
+              <p class="painel-titulo" id="dec-titulo">Pessoas por década de nascimento</p>
+              <fieldset class="alternar" id="sexo-busca">
+                <legend>Sexo</legend>
+                <button type="button" class="chip" data-medida="t" aria-pressed="true">Todos</button>
+                <button type="button" class="chip" data-medida="f" aria-pressed="false">Mulheres</button>
+                <button type="button" class="chip" data-medida="m" aria-pressed="false">Homens</button>
+              </fieldset>
+            </div>
+            <ul class="decadas baixa" id="graf-busca" aria-describedby="dec-titulo"></ul>
+            <ul class="eixo-decadas" id="eixo-busca" aria-hidden="true"></ul>
+            <div class="legenda-media"><span><i class="pico"></i>década de pico</span><span><i class="tracejado-h"></i>ritmo dos nomes coletados (mesmo total)</span></div>
+          </div>
+          <div class="bloco">
+            <p class="painel-titulo" id="linhas-titulo">Brasil e São Paulo: parte do nome nascida em cada década<span>Em % do total do nome em cada lugar. Passe o mouse ou toque.</span></p>
+            <div id="graf-linhas"></div>
+            <div class="legenda-media"><span><i class="linha-br"></i>Brasil</span><span><i class="linha-sp"></i>São Paulo (tracejado)</span></div>
+          </div>
+        </div>
+
+        <div class="mapa-e-lista" style="margin-top: 1.75rem">
+          <div>
+            <p class="painel-titulo" id="mapa-titulo">Onde o nome é mais comum<span>Pessoas com o nome por habitante da UF, comparado com o Brasil.</span></p>
+            <ul class="mapa" id="mapa" aria-describedby="mapa-titulo"></ul>
+            <ul class="escala" id="escala" aria-label="Legenda do mapa"></ul>
+          </div>
+          <div>
+            <p class="painel-titulo">As 5 UFs onde o nome é mais comum</p>
+            <ol class="top-ufs" id="top-ufs"></ol>
+            <details class="ver-tabela">
+              <summary>Ver as 27 UFs em tabela</summary>
+              <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela das UFs, com rolagem">
+                <table id="tab-uf">
+                  <caption class="so-leitor">Pessoas com o nome em cada UF. Use os botões do cabeçalho para ordenar.</caption>
+                  <thead><tr>
+                    <th scope="col" data-campo="s" data-tipo="texto"><button type="button">UF<span class="seta" aria-hidden="true"></span></button></th>
+                    <th scope="col" class="num" data-campo="pessoas"><button type="button">Pessoas<span class="seta" aria-hidden="true"></span></button></th>
+                    <th scope="col" class="num" data-campo="taxa"><button type="button">A cada 100 mil<span class="seta" aria-hidden="true"></span></button></th>
+                    <th scope="col" class="num" data-campo="q"><button type="button">Vezes o Brasil<span class="seta" aria-hidden="true"></span></button></th>
+                  </tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+      <noscript><p>A busca precisa de JavaScript. Os números de cada nome estão nos arquivos da pasta resultados/ do repositório.</p></noscript>
+    </div>
+  </section>
+
+  <section class="secao" id="chamada" aria-labelledby="s5">
+    <div class="secao-cabeca">
+      <span class="num">Ferramenta</span>
+      <h2 id="s5">Lista de chamada de cada década</h2>
+      <p class="resposta">Os 20 nomes mais comuns entre os nascidos em cada década, como numa lista de chamada da escola.</p>
+      <p class="apoio">A seta mostra quantas posições o nome subiu ou caiu desde a década anterior; "novo" quer dizer que ele não estava entre os 20. Toque num nome para abrir a curva dele.</p>
+    </div>
+    <div class="painel">
+      <div class="so-com-js">
+        <div class="chamada-controles">
+          <div class="campo">
+            <label for="sel-decada">Década de nascimento</label>
+            <select id="sel-decada" class="select-compacto"></select>
+          </div>
+          <fieldset class="alternar" id="sexo-chamada">
+            <legend>Sexo</legend>
+            <button type="button" class="chip" data-medida="t" aria-pressed="true">Todos</button>
+            <button type="button" class="chip" data-medida="f" aria-pressed="false">Mulheres</button>
+            <button type="button" class="chip" data-medida="m" aria-pressed="false">Homens</button>
+          </fieldset>
+        </div>
+        <p class="painel-titulo" id="chamada-titulo" aria-live="polite"></p>
+        <ol class="chamada" id="lista-chamada" aria-describedby="chamada-titulo"></ol>
+        <p class="nota-tabela">Mesma ordem dos rankings que a própria API publica: os $rankings_br rankings nacionais refeitos em SQL bateram com a API em $rankings_br_iguais posições.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="como-foi-feito" aria-labelledby="s6">
+    <div class="secao-cabeca">
+      <span class="num">Método</span>
+      <h2 id="s6">Como foi feito</h2>
+      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados pelas consultas SQL que o analise.py roda sobre o banco montado a partir da API.</p>
+    </div>
+    <div>
+      <ol class="trilha" aria-label="Etapas do processo">
+        <li><b>Coleta</b>$consultas_api consultas à API, guardadas em cache no disco, com pausa entre chamadas e novas tentativas.</li>
+        <li><b>Transformação</b>O JSON aninhado vira linhas: nome, década, local, sexo e frequência.</li>
+        <li><b>Conferência</b>Repetidas, negativas, homens + mulheres contra o total, soma das UFs contra o Brasil.</li>
+        <li><b>Modelo estrela</b>SQLite com $linhas_fato linhas na tabela fato e 4 dimensões.</li>
+        <li><b>SQL</b>CTE e funções de janela (RANK, LAG, ROW_NUMBER) para rankings, picos e variações.</li>
+      </ol>
+      <dl class="feito">
+        <div><dt>Fonte</dt><dd><a href="https://servicodados.ibge.gov.br/api/docs/nomes?versao=2">API de Nomes do IBGE</a> (versão 2), com a <a href="https://servicodados.ibge.gov.br/api/docs/localidades">API de Localidades</a> para nome e região das UFs.</dd></div>
+        <div><dt>Por que 2010</dt><dd>A API de Nomes usa o Censo Demográfico 2010; não há nomes de outro censo nela. Por isso a última década é 2000-2009 e os dados contam quem estava vivo e morava no Brasil em 2010.</dd></div>
+        <div><dt>Licença</dt><dd>Dado aberto federal. O <a href="https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/Plano_de_Dados_Abertos_IBGE_2024_2025.pdf">Plano de Dados Abertos 2024-2025 do IBGE</a> cita o serviço Nomes como canal de dados abertos, e o <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm">Decreto 8.777/2016</a> garante uso livre com citação da fonte. Fonte: IBGE, Censo Demográfico 2010.</dd></div>
+        <div><dt>Recorte</dt><dd>A API publica rankings de 20 nomes. Entram todos os nomes de algum ranking: Brasil, cada década, cada sexo e cada UF. As conclusões usam nomes com $min_pessoas pessoas ou mais.</dd></div>
+        <div><dt>Cuidados</dt><dd>Décadas antigas têm menos gente porque muitos já tinham morrido em 2010; por isso a comparação com o ritmo dos nomes coletados. "Antes de 1930" junta todos os mais velhos. Em UFs pequenas a API às vezes não publica décadas com poucas pessoas. Só frequências agregadas, nenhum dado de pessoa.</dd></div>
+      </dl>
+      <div class="acoes">
+        <a class="botao botao-principal" href="https://github.com/CarvalhoO3/nomes-brasil-ibge">Ver o código no GitHub</a>
+        <a class="botao" href="https://carvalhoo3.github.io/">Voltar ao portfólio</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Fonte: IBGE, Censo Demográfico 2010, API de Nomes. Dados abertos (Decreto 8.777/2016). Só frequências agregadas.</p>
+    <p>Luan Carvalho · Python (requests, pandas, matplotlib) · SQL (SQLite)</p>
+  </footer>
+</main>
+
+<div class="dica" id="dica" aria-hidden="true"></div>
+
+<script id="dados" type="application/json">$dados_json</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("com-js");
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ---------- formatação ----------
+  function num(v, casas) {
+    if (v === null || v === undefined) return "sem dado";
+    return v.toLocaleString("pt-BR", { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 });
+  }
+  function pct(v) { return v === null || v === undefined ? "sem dado" : num(v, 1) + "%"; }
+  function mil(v) { return v >= 1e6 ? num(v / 1e6, 2) + " mi" : v >= 1e3 ? num(Math.round(v / 1e3)) + " mil" : num(v); }
+  function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; }
+
+  // ---------- dica flutuante (mouse, toque e teclado) ----------
+  var dica = document.getElementById("dica");
+  function mostrarDica(alvo, linhas, x, y) {
+    dica.textContent = "";
+    linhas.forEach(function (l, i) { dica.appendChild(el(i === 0 ? "b" : "div", null, l)); });
+    if (x === undefined) { var r = alvo.getBoundingClientRect(); x = r.left + Math.min(r.width / 2, 160); y = r.top; }
+    dica.classList.add("visivel");
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    var left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+    var top = y - h - 12; if (top < 60) top = y + 22;
+    dica.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+  }
+  function esconderDica() { dica.classList.remove("visivel"); }
+  function ligarDica(alvo, linhas) {
+    alvo.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") mostrarDica(alvo, linhas, e.clientX, e.clientY); });
+    alvo.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") mostrarDica(alvo, linhas, e.clientX, e.clientY); });
+    alvo.addEventListener("pointerleave", esconderDica);
+    alvo.addEventListener("focus", function () { if (alvo.matches(":focus-visible")) mostrarDica(alvo, linhas); });
+    alvo.addEventListener("blur", esconderDica);
+  }
+  window.addEventListener("scroll", esconderDica, { passive: true });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconderDica(); });
+
+  // crescer do zero na primeira pintura (com "reduzir movimento", aparece pronto)
+  function crescer(barras, eixo) {
+    if (calmo) return;
+    barras.forEach(function (b) { b.dataset.final = b.style.transform; b.style.transform = eixo === "y" ? "scaleY(0)" : "scaleX(0)"; });
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      barras.forEach(function (b, i) { b.style.transitionDelay = Math.min(i * 18, 360) + "ms"; b.style.transform = b.dataset.final; });
+      setTimeout(function () { barras.forEach(function (b) { b.style.transitionDelay = ""; }); }, 900);
+    }); });
+  }
+
+  function alternar(grupo, aoMudar) {
+    var botoes = grupo.querySelectorAll(".chip");
+    botoes.forEach(function (b) {
+      b.addEventListener("click", function () {
+        botoes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        aoMudar(b.dataset.medida || b.dataset.visao);
+      });
+    });
+  }
+
+  // ---------- barras horizontais ----------
+  // itens: [{nome, valor, rotulo, abaixo, marcada, dica:[...], aoClicar}]
+  // ao trocar a medida, as barras já existentes mudam de tamanho em vez de piscar
+  function desenharBarras(lista, itens, max, media, chave) {
+    var primeira = lista.dataset.chave !== chave;
+    var antes = {};
+    if (!primeira) lista.querySelectorAll(".barra").forEach(function (b) { antes[b.dataset.nome] = b.querySelector(".barra-cheia").style.transform; });
+    lista.dataset.chave = chave;
+    lista.textContent = "";
+    var cheias = [], mudar = [];
+    itens.forEach(function (it) {
+      var li = el("li");
+      var linha = el(it.aoClicar ? "button" : "div", "barra");
+      linha.dataset.nome = it.nome;
+      if (it.aoClicar) { linha.type = "button"; linha.addEventListener("click", it.aoClicar); }
+      else linha.tabIndex = 0;
+      // o leitor de tela lê nome e valor visíveis; o detalhe da dica vai em texto escondido
+      var extra = el("span", "so-leitor", ". " + it.dica.slice(1).join(". "));
+      linha.appendChild(el("span", "barra-nome", it.nome));
+      var trilho = el("span", "barra-trilho");
+      var cheia = el("span", "barra-cheia" + (it.abaixo ? " abaixo" : "") + (it.marcada ? " marcada" : ""));
+      var final = "scaleX(" + Math.max(it.valor / max, 0.004) + ")";
+      cheia.style.transform = final;
+      if (!primeira && antes[it.nome] && !calmo) { cheia.style.transform = antes[it.nome]; mudar.push([cheia, final]); }
+      trilho.appendChild(cheia);
+      if (media !== null) { var m = el("span", "barra-media"); m.style.left = (100 * media / max) + "%"; trilho.appendChild(m); }
+      linha.appendChild(trilho);
+      linha.appendChild(el("span", "barra-valor", it.rotulo));
+      linha.appendChild(extra);
+      ligarDica(linha, it.dica);
+      li.appendChild(linha); lista.appendChild(li); cheias.push(cheia);
+    });
+    if (primeira) crescer(cheias, "x");
+    else if (mudar.length) requestAnimationFrame(function () { requestAnimationFrame(function () { mudar.forEach(function (p) { p[0].style.transform = p[1]; }); }); });
+  }
+
+  function legenda(alvo, partes) {
+    alvo.textContent = "";
+    partes.forEach(function (p) {
+      var s = el("span"); var i = el("i", p.classe || "");
+      if (p.cor) i.style.background = p.cor;
+      s.appendChild(i); s.appendChild(document.createTextNode(p.texto)); alvo.appendChild(s);
+    });
+  }
+  // ---------- 2. tempo ----------
+  function desenharColunas(lista, eixo, itens) {
+    var max = Math.max.apply(null, itens.map(function (t) { return t.valor; }));
+    var cheias = [];
+    itens.forEach(function (t) {
+      var li = el("li", "coluna"); li.tabIndex = 0;
+      var c = el("span", "coluna-cheia" + (t.fora ? " fora" : ""));
+      c.style.transform = "scaleY(" + (t.valor / max) + ")";
+      var v = el("span", "coluna-valor" + (t.escondeCelular ? " esconde-celular" : ""), t.rotulo);
+      v.style.bottom = "calc(" + (100 * t.valor / max) + "% + 4px)";
+      c.setAttribute("aria-hidden", "true"); v.setAttribute("aria-hidden", "true");
+      li.appendChild(c); li.appendChild(v);
+      li.appendChild(el("span", "so-leitor", t.dica.join(". ")));
+      ligarDica(li, t.dica);
+      lista.appendChild(li); cheias.push(c);
+      eixo.appendChild(el("li", null, t.eixo));
+    });
+    crescer(cheias, "y");
+  }
+  // ---------- tabelas ordenáveis ----------
+  function tabelaOrdenavel(tabela, estado, redesenhar) {
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      th.querySelector("button").addEventListener("click", function () {
+        var campo = th.dataset.campo;
+        if (estado.campo === campo) estado.asc = !estado.asc;
+        else { estado.campo = campo; estado.asc = th.dataset.tipo === "texto"; }
+        redesenhar();
+      });
+    });
+  }
+  function marcarOrdem(tabela, estado) {
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      var ativo = th.dataset.campo === estado.campo;
+      if (ativo) th.setAttribute("aria-sort", estado.asc ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+      th.querySelector(".seta").textContent = ativo ? (estado.asc ? "▲" : "▼") : "";
+    });
+  }
+  function ordenar(lista, estado) {
+    var c = estado.campo, s = estado.asc ? 1 : -1;
+    return lista.slice().sort(function (a, b) {
+      var x = a[c], y = b[c];
+      if (x === null) return 1; if (y === null) return -1;
+      return (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * s;
+    });
+  }
+  function celula(tr, texto, classe) { var td = el("td", classe, texto); tr.appendChild(td); return td; }
+
+  // ---------- dados de apoio ----------
+  var DEC = D.decadas;
+  function rotDec(i) { return i === 0 ? "antes de 1930" : DEC[i] + "-" + (+DEC[i] + 9); }
+  function rotDecCurto(i) { return i === 0 ? "antes\nde 1930" : DEC[i]; }
+  var POR_NOME = {};
+  D.nomes.forEach(function (n) { POR_NOME[n.n] = n; });
+  function soma(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
+  function semAcento(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR").trim(); }
+  function picoDe(arr) { var m = 0; arr.forEach(function (v, i) { if (v > arr[m]) m = i; }); return m; }
+  function plural(n) { return n.n.slice(-1) === "s" ? n.n : n.n + "s"; }
+
+  // colunas por década (topo e busca): pico em amarelo, tracejado do ritmo esperado
+  function desenharDecadas(lista, eixo, valores, esperadoMesmaEscala, fmt, dicaExtra) {
+    lista.textContent = ""; eixo.textContent = "";
+    var max = Math.max.apply(null, valores.concat(esperadoMesmaEscala));
+    var pico = picoDe(valores), cheias = [];
+    valores.forEach(function (v, i) {
+      var li = el("li", "decada" + (i === pico ? " pico" : "")); li.tabIndex = 0;
+      var c = el("span", "coluna-cheia"); c.style.transform = "scaleY(" + (max ? v / max : 0) + ")"; c.setAttribute("aria-hidden", "true");
+      var e = el("span", "esperado"); e.style.bottom = (max ? 100 * esperadoMesmaEscala[i] / max : 0) + "%"; e.setAttribute("aria-hidden", "true");
+      li.appendChild(c); li.appendChild(e);
+      if (i === pico) { var r = el("span", "coluna-valor", fmt(v)); r.style.bottom = "calc(" + (100 * v / max) + "% + 4px)"; r.setAttribute("aria-hidden", "true"); li.appendChild(r); }
+      var linhas = [rotDec(i), fmt(v)].concat(dicaExtra(i));
+      li.appendChild(el("span", "so-leitor", linhas.join(". ")));
+      ligarDica(li, linhas);
+      lista.appendChild(li); cheias.push(c);
+      eixo.appendChild(el("li", null, rotDecCurto(i)));
+    });
+    eixo.style.whiteSpace = "pre-line";
+    crescer(cheias, "y");
+  }
+
+  // ---------- topo: o nome do pico mais concentrado ----------
+  (function () {
+    var nome = D.conc.filter(function (c) { return c.d <= 7; })[0].n, s = POR_NOME[nome].t, tot = soma(s);
+    var pcts = s.map(function (v) { return 100 * v / tot; });
+    desenharDecadas(document.getElementById("graf-hero"), document.getElementById("eixo-hero"), pcts, D.esperado, pct,
+      function (i) { return [num(s[i]) + " pessoas", "Ritmo dos nomes coletados: " + pct(D.esperado[i])]; });
+  })();
+
+  // ---------- 1. picos mais concentrados ----------
+  var abrirNome; // definida na busca
+  function desenharConc(visao) {
+    var lista = D.conc.filter(function (c) { return visao === "recente" ? c.d === 8 : c.d <= 7; }).slice(0, 15);
+    document.getElementById("conc-titulo").textContent = (visao === "recente"
+      ? "Pico em 2000-2009 (o Censo ainda não mostra a queda)"
+      : "Pico até 1999 (ciclo completo, dá para ver a queda)") + " · parte das pessoas nascida na década de pico · 15 maiores";
+    desenharBarras(document.getElementById("graf-conc"), lista.map(function (c, i) {
+      return {
+        nome: c.n, valor: c.pct, rotulo: pct(c.pct), marcada: i === 0,
+        dica: [c.n, num(c.p) + " pessoas", "Pico: " + rotDec(c.d) + " (" + pct(c.pct) + ")", "Ritmo esperado na década: " + pct(c.esp) + " · " + num(c.x, 1) + " vezes", "Clique para ver a curva"],
+        aoClicar: function () { abrirNome(c.n, true); }
+      };
+    }), 100, null, "conc-" + visao);
+    legenda(document.getElementById("conc-legenda"), [
+      { cor: "var(--marca-texto)", texto: "o mais concentrado" }, { cor: "var(--cobalto)", texto: "demais nomes (" + num(D.min_pessoas) + " pessoas ou mais)" }]);
+  }
+  alternar(document.getElementById("visao-conc"), desenharConc);
+
+  // ---------- 2. SP contra o Brasil ----------
+  (function () {
+    var caixas = []; for (var b = -6; b <= 6; b++) caixas.push({ b: b, nomes: [] });
+    D.sp.forEach(function (s) { var b = Math.max(-6, Math.min(6, Math.round(s.dif))); caixas[b + 6].nomes.push(s); });
+    desenharColunas(document.getElementById("graf-sp"), document.getElementById("eixo-sp"), caixas.map(function (c) {
+      var exemplos = c.nomes.slice().sort(function (a, b) { return Math.abs(b.dif) - Math.abs(a.dif); }).slice(0, 3).map(function (s) { return s.n; });
+      var faixa = c.b === -6 ? "6 anos ou mais antes em SP" : c.b === 6 ? "6 anos ou mais antes no Brasil" : c.b === 0 ? "menos de meio ano de diferença" : (Math.abs(c.b) + (Math.abs(c.b) === 1 ? " ano" : " anos") + " antes " + (c.b < 0 ? "em SP" : "no Brasil"));
+      return {
+        valor: c.nomes.length, rotulo: num(c.nomes.length), fora: c.b >= 0, escondeCelular: false,
+        eixo: c.b === -6 ? "≤-6" : c.b === 6 ? "≥6" : String(c.b),
+        dica: [faixa, num(c.nomes.length) + " nomes"].concat(exemplos.length ? ["Ex.: " + exemplos.join(", ")] : [])
+      };
+    }));
+  })();
+
+  // ---------- 3. sumiram, subiram, caíram ----------
+  function desenharSumiu(visao) {
+    var t = document.getElementById("sumiu-titulo"), itens;
+    if (visao === "sumiu") {
+      t.textContent = "Peso do nome em 2000-2009, em % do peso que ele tinha na década de pico (quanto menor, mais sumiu)";
+      itens = D.sumiu.map(function (s) {
+        return { nome: s.n, valor: s.pct, rotulo: pct(s.pct), abaixo: true,
+          dica: [s.n, "Pico nos anos " + s.d + ": " + num(s.pico, 1) + " a cada mil", "Em 2000-2009: " + num(s.agora, 2) + " a cada mil", "Clique para ver a curva"],
+          aoClicar: function () { abrirNome(s.n, true); } };
+      });
+      desenharBarras(document.getElementById("graf-sumiu"), itens, Math.max.apply(null, D.sumiu.map(function (s) { return s.pct; })) * 1.1, null, "sumiu");
+      return;
+    }
+    var lista = D[visao];
+    t.textContent = (visao === "subiu" ? "Mais ganharam" : "Mais perderam") + " espaço de 1990-1999 para 2000-2009 (a cada mil nascidos com um dos nomes coletados)";
+    itens = lista.map(function (v) {
+      return { nome: v.n, valor: Math.abs(v.dif), rotulo: (v.dif > 0 ? "+" : "−") + num(Math.abs(v.dif), 1), abaixo: v.dif < 0,
+        dica: [v.n, "1990-1999: " + num(v.de, 1) + " a cada mil", "2000-2009: " + num(v.para, 1) + " a cada mil", "Clique para ver a curva"],
+        aoClicar: function () { abrirNome(v.n, true); } };
+    });
+    desenharBarras(document.getElementById("graf-sumiu"), itens, Math.max.apply(null, itens.map(function (i) { return i.valor; })), null, visao);
+  }
+  alternar(document.getElementById("visao-sumiu"), desenharSumiu);
+
+  // ---------- 4. busca ----------
+  var campo = document.getElementById("campo-nome"), aviso = document.getElementById("aviso-busca");
+  var dl = document.getElementById("lista-nomes");
+  D.nomes.slice().sort(function (a, b) { return a.n.localeCompare(b.n, "pt-BR"); }).forEach(function (n) { var o = el("option"); o.value = n.n; dl.appendChild(o); });
+  var INDICE = {}; D.nomes.forEach(function (n) { INDICE[semAcento(n.n)] = n.n; });
+  var estadoBusca = { nome: null, sexo: "t" };
+  var sug = document.getElementById("sugestoes");
+  [D.conc.filter(function (c) { return c.d <= 7; })[0].n, D.sumiu[0].n, "Maria", D.conc.filter(function (c) { return c.d === 8; })[0].n, "Lucas", "Jose"].forEach(function (n) {
+    if (!POR_NOME[n]) return;
+    var b = el("button", "chip", n); b.type = "button";
+    b.addEventListener("click", function () { abrirNome(n, false); });
+    sug.appendChild(b);
+  });
+
+  var UF_POS = { RR: [2, 1], AP: [4, 1], AM: [1, 2], PA: [3, 2], MA: [4, 2], CE: [5, 2], RN: [6, 2], AC: [1, 3], RO: [2, 3], TO: [3, 3], PI: [4, 3], PE: [5, 3], PB: [6, 3], MT: [2, 4], DF: [3, 4], BA: [4, 4], SE: [5, 4], AL: [6, 4], MS: [2, 5], GO: [3, 5], MG: [4, 5], ES: [5, 5], SP: [3, 6], RJ: [4, 6], PR: [3, 7], SC: [3, 8], RS: [2, 8] };
+  var CLASSES = [{ ate: 0.67, c: "s1", t: "menos de 0,67x" }, { ate: 0.9, c: "s2", t: "0,67 a 0,9x" }, { ate: 1.11, c: "s3", t: "perto do Brasil" }, { ate: 1.5, c: "s4", t: "1,11 a 1,5x" }, { ate: Infinity, c: "s5", t: "1,5x ou mais" }];
+  function classe(q) { for (var i = 0; i < CLASSES.length; i++) if (q < CLASSES[i].ate) return CLASSES[i].c; return "s5"; }
+  var escala = document.getElementById("escala");
+  CLASSES.forEach(function (c) { var li = el("li"); var i = el("i", "uf " + c.c); i.style.display = "inline-block"; li.appendChild(i); li.appendChild(document.createTextNode(c.t)); escala.appendChild(li); });
+
+  function linhasSVG(alvo, br, sp) {
+    var W = 600, H = 250, m = { e: 40, d: 14, t: 18, b: 34 };
+    var max = Math.max.apply(null, br.concat(sp)); max = Math.ceil(max / 10) * 10 || 10;
+    var x = function (i) { return m.e + i * (W - m.e - m.d) / 8; }, y = function (v) { return H - m.b - v / max * (H - m.t - m.b); };
+    var ns = "http://www.w3.org/2000/svg";
+    function s(tag, at, txt) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt !== undefined) e.textContent = txt; return e; }
+    alvo.textContent = "";
+    var svg = s("svg", { viewBox: "0 0 " + W + " " + H, class: "linhas", role: "img", "aria-label": "Brasil e São Paulo: parte do nome nascida em cada década" });
+    for (var g = 0; g <= 4; g++) {
+      var v = max * g / 4;
+      svg.appendChild(s("line", { x1: m.e, x2: W - m.d, y1: y(v), y2: y(v), class: "grade" }));
+      svg.appendChild(s("text", { x: m.e - 6, y: y(v) + 4, "text-anchor": "end", class: "eixo-txt" }, num(v) + "%"));
+    }
+    DEC.forEach(function (d, i) { svg.appendChild(s("text", { x: x(i), y: H - 12, "text-anchor": "middle", class: "eixo-txt" }, i === 0 ? "<1930" : d)); });
+    function caminho(a) { return a.map(function (v, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); }).join(" "); }
+    svg.appendChild(s("path", { d: caminho(br), class: "serie s-br" }));
+    svg.appendChild(s("path", { d: caminho(sp), class: "serie s-sp" }));
+    br.forEach(function (v, i) { svg.appendChild(s("circle", { cx: x(i), cy: y(v), r: 4.5, class: "p-br" })); });
+    sp.forEach(function (v, i) { svg.appendChild(s("circle", { cx: x(i), cy: y(v), r: 4.5, class: "p-sp" })); });
+    var pb = picoDe(br), ps = picoDe(sp);
+    svg.appendChild(s("text", { x: x(pb), y: y(br[pb]) - 10, "text-anchor": pb > 6 ? "end" : "middle", class: "rotulo-serie", fill: "var(--cobalto)" }, "Brasil " + num(br[pb], 1) + "%"));
+    if (ps !== pb || Math.abs(sp[ps] - br[pb]) > max * 0.08)
+      svg.appendChild(s("text", { x: x(ps), y: y(sp[ps]) + 20, "text-anchor": ps > 6 ? "end" : "middle", class: "rotulo-serie", fill: "var(--terracota)" }, "SP " + num(sp[ps], 1) + "%"));
+    var passo = (W - m.e - m.d) / 8;
+    DEC.forEach(function (d, i) {
+      var r = s("rect", { x: x(i) - passo / 2, y: m.t, width: passo, height: H - m.t - m.b, class: "alvo", tabindex: "0" });
+      var mira = s("line", { x1: x(i), x2: x(i), y1: m.t, y2: H - m.b, class: "mira" });
+      var linhas = [rotDec(i), "Brasil: " + pct(br[i]), "São Paulo: " + pct(sp[i])];
+      r.appendChild(s("title", {}, linhas.join(". ")));
+      r.addEventListener("pointerenter", function () { mira.classList.add("on"); });
+      r.addEventListener("pointerleave", function () { mira.classList.remove("on"); });
+      ligarDica(r, linhas);
+      svg.appendChild(r); svg.appendChild(mira);
+    });
+    alvo.appendChild(svg);
+  }
+
+  var tabUF = document.getElementById("tab-uf"), ordUF = { campo: "q", asc: false }, linhasUF = [];
+  function desenharTabUF() {
+    var corpo = tabUF.tBodies[0]; corpo.textContent = "";
+    ordenar(linhasUF, ordUF).forEach(function (u) {
+      var tr = el("tr");
+      celula(tr, u.s + " · " + u.n, "nome"); celula(tr, num(u.pessoas), "num"); celula(tr, num(u.taxa, 1), "num"); celula(tr, num(u.q, 2), "num");
+      corpo.appendChild(tr);
+    });
+    marcarOrdem(tabUF, ordUF);
+  }
+  tabelaOrdenavel(tabUF, ordUF, desenharTabUF);
+
+  function cartaoSimples(rotulo, valor, apoio) {
+    var li = el("li"); li.appendChild(el("span", "c-rotulo", rotulo)); li.appendChild(el("span", "c-valor", valor)); li.appendChild(el("span", "c-geral", apoio)); return li;
+  }
+
+  function desenharBusca() {
+    var n = POR_NOME[estadoBusca.nome]; if (!n) return;
+    var tot = soma(n.t), pico = picoDe(n.t), totM = soma(n.m), totF = soma(n.f), totSP = soma(n.sp);
+    var picoSP = picoDe(n.sp);
+    var taxaBR = tot / D.pop_br;
+    linhasUF = D.ufs.map(function (u, i) { var taxa = n.uf[i] / u.p; return { s: u.s, n: u.n, pessoas: n.uf[i], taxa: taxa * 1e5, q: taxa / taxaBR }; });
+    var topo = linhasUF.slice().sort(function (a, b) { return b.q - a.q; });
+
+    document.getElementById("nome-titulo").textContent = n.n;
+    var fr = document.getElementById("nome-frase"); fr.textContent = "";
+    fr.appendChild(document.createTextNode(num(tot) + " pessoas no Brasil em 2010. "));
+    fr.appendChild(el("strong", null, pct(100 * n.t[pico] / tot) + " nasceram em " + rotDec(pico)));
+    fr.appendChild(document.createTextNode(", " + num(100 * n.t[pico] / tot / D.esperado[pico], 1) + " vezes o ritmo dos nomes coletados nessa década."));
+
+    var cards = document.getElementById("cartoes-nome"); cards.textContent = "";
+    var posicao = D.nomes.slice().sort(function (a, b) { return soma(b.t) - soma(a.t); }).findIndex(function (x) { return x.n === n.n; }) + 1;
+    cards.appendChild(cartaoSimples("Pessoas no Brasil", num(tot), posicao + "º entre os " + D.nomes.length + " coletados"));
+    cards.appendChild(cartaoSimples("Década de pico", pico === 0 ? "antes de 1930" : DEC[pico], pct(100 * n.t[pico] / tot) + " das pessoas"));
+    cards.appendChild(cartaoSimples("Mulheres", pct(100 * totF / (totF + totM || 1)), num(totF) + " mulheres e " + num(totM) + " homens"));
+    cards.appendChild(cartaoSimples("Em São Paulo", picoSP === 0 ? "antes de 1930" : DEC[picoSP], totSP ? "pico em SP, com " + pct(100 * n.sp[picoSP] / totSP) : "sem dado em SP"));
+    cards.appendChild(cartaoSimples("Mais comum em", topo[0].s, num(topo[0].q, 1) + " vezes a taxa do Brasil"));
+
+    desenharSexo();
+    var pctBR = n.t.map(function (v) { return 100 * v / tot; });
+    var pctSP = n.sp.map(function (v) { return totSP ? 100 * v / totSP : 0; });
+    linhasSVG(document.getElementById("graf-linhas"), pctBR, pctSP);
+
+    var mapa = document.getElementById("mapa"); mapa.textContent = "";
+    linhasUF.forEach(function (u) {
+      var li = el("li"); var p = UF_POS[u.s]; li.style.gridColumn = p[0]; li.style.gridRow = p[1];
+      var b = el("span", "uf " + classe(u.q)); b.tabIndex = 0;
+      b.appendChild(document.createTextNode(u.s)); b.appendChild(el("small", null, num(u.q, 1) + "x"));
+      var linhas = [u.n, num(u.pessoas) + " pessoas", num(u.taxa, 1) + " a cada 100 mil habitantes", num(u.q, 2) + " vezes a taxa do Brasil"];
+      b.appendChild(el("span", "so-leitor", ". " + linhas.slice(1).join(". ")));
+      ligarDica(b, linhas);
+      li.appendChild(b); mapa.appendChild(li);
+    });
+    var top = document.getElementById("top-ufs"); top.textContent = "";
+    topo.slice(0, 5).forEach(function (u) {
+      var li = el("li"); li.appendChild(el("b", null, u.s)); li.appendChild(el("span", null, u.n + " · " + num(u.taxa, 0) + " a cada 100 mil"));
+      li.appendChild(el("strong", null, num(u.q, 1) + "x")); top.appendChild(li);
+    });
+    desenharTabUF();
+    marcarChamada();
+  }
+
+  function desenharSexo() {
+    var n = POR_NOME[estadoBusca.nome], serie = n[estadoBusca.sexo], tot = soma(serie);
+    var rot = { t: "Todos", f: "Mulheres", m: "Homens" }[estadoBusca.sexo];
+    document.getElementById("dec-titulo").textContent = "Pessoas por década de nascimento · " + rot;
+    var esperadoAbs = D.esperado.map(function (e) { return e * tot / 100; });
+    if (!tot) {
+      var g = document.getElementById("graf-busca"); g.textContent = "";
+      g.appendChild(el("li", "vazio", "Nenhuma pessoa deste sexo com este nome na base."));
+      document.getElementById("eixo-busca").textContent = "";
+      return;
+    }
+    desenharDecadas(document.getElementById("graf-busca"), document.getElementById("eixo-busca"), serie, esperadoAbs, function (v) { return num(v); },
+      function (i) { return [pct(100 * serie[i] / tot) + " do total (" + rot.toLowerCase() + ")", "Ritmo esperado: " + num(esperadoAbs[i])]; });
+  }
+  alternar(document.getElementById("sexo-busca"), function (v) { estadoBusca.sexo = v; desenharSexo(); });
+
+  abrirNome = function (nome, rolar) {
+    estadoBusca.nome = nome; campo.value = nome; aviso.hidden = true;
+    desenharBusca();
+    if (rolar) {
+      document.getElementById("busca").scrollIntoView({ behavior: calmo ? "auto" : "smooth", block: "start" });
+      document.getElementById("nome-titulo").focus({ preventScroll: true });
+    }
+  };
+  document.getElementById("form-busca").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var termo = semAcento(campo.value);
+    if (!termo) { aviso.textContent = "Digite um nome para buscar."; aviso.hidden = false; return; }
+    var achado = INDICE[termo];
+    if (!achado) {
+      var parecidos = D.nomes.filter(function (n) { return semAcento(n.n).indexOf(termo) === 0; }).slice(0, 5).map(function (n) { return n.n; });
+      aviso.textContent = "\"" + campo.value.trim() + "\" não está entre os " + D.nomes.length + " nomes coletados. A API só publica os 20 mais comuns de cada ranking, e este nome não apareceu em nenhum." +
+        (parecidos.length ? " Começam parecido: " + parecidos.join(", ") + "." : "");
+      aviso.hidden = false; return;
+    }
+    abrirNome(achado, false);
+    document.getElementById("nome-titulo").focus({ preventScroll: true });
+  });
+  campo.addEventListener("change", function () { var a = INDICE[semAcento(campo.value)]; if (a) abrirNome(a, false); });
+
+  // ---------- 5. lista de chamada ----------
+  var selDec = document.getElementById("sel-decada"), estadoCham = { sexo: "t" };
+  DEC.forEach(function (d, i) { var o = el("option", null, i === 0 ? "antes de 1930" : d + " a " + (+d + 9)); o.value = i; selDec.appendChild(o); });
+  selDec.value = String(DEC.length - 1);
+  function ranking(dec, sexo) {
+    return D.nomes.filter(function (n) { return n[sexo][dec] > 0; }).sort(function (a, b) { return b[sexo][dec] - a[sexo][dec]; });
+  }
+  function desenharChamada() {
+    var dec = +selDec.value, sexo = estadoCham.sexo;
+    var atual = ranking(dec, sexo).slice(0, 20);
+    var antes = {}; if (dec > 0) ranking(dec - 1, sexo).slice(0, 20).forEach(function (n, i) { antes[n.n] = i + 1; });
+    var rot = { t: "todos", f: "mulheres", m: "homens" }[sexo];
+    document.getElementById("chamada-titulo").textContent = "Os 20 nomes mais comuns entre os nascidos em " + rotDec(dec) + " · " + rot;
+    var lista = document.getElementById("lista-chamada"); lista.textContent = "";
+    var max = atual.length ? atual[0][sexo][dec] : 1, barras = [];
+    atual.forEach(function (n, i) {
+      var li = el("li");
+      li.appendChild(el("span", "chamada-pos", (i + 1) + "."));
+      var b = el("button", "chamada-nome", n.n); b.type = "button";
+      b.addEventListener("click", function () { abrirNome(n.n, true); });
+      var nomeBox = el("span"); nomeBox.appendChild(b);
+      if (dec > 0) {
+        var a = antes[n.n], mov;
+        if (!a) mov = el("span", "mov novo", "novo");
+        else if (a !== i + 1) mov = el("span", "mov", (a > i + 1 ? "▲" : "▼") + Math.abs(a - (i + 1)));
+        if (mov) { mov.setAttribute("title", a ? "Era o " + a + "º na década anterior" : "Não estava entre os 20 na década anterior"); nomeBox.appendChild(mov); nomeBox.appendChild(el("span", "so-leitor", a ? " (era o " + a + "º na década anterior)" : " (novo entre os 20)")); }
+      }
+      li.appendChild(nomeBox);
+      li.appendChild(el("span", "chamada-freq", num(n[sexo][dec])));
+      var tr = el("span", "chamada-trilho"); tr.setAttribute("aria-hidden", "true");
+      var f = el("span"); f.style.transform = "scaleX(" + n[sexo][dec] / max + ")"; tr.appendChild(f); li.appendChild(tr);
+      lista.appendChild(li); barras.push(f);
+    });
+    crescer(barras, "x");
+    marcarChamada();
+  }
+  function marcarChamada() {
+    document.querySelectorAll(".chamada-nome").forEach(function (b) { if (b.textContent === estadoBusca.nome) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+  }
+  selDec.addEventListener("change", desenharChamada);
+  alternar(document.getElementById("sexo-chamada"), function (v) { estadoCham.sexo = v; desenharChamada(); });
+
+  // ---------- início ----------
+  desenharConc("completo"); desenharSumiu("sumiu"); desenharChamada();
+  abrirNome(D.conc.filter(function (c) { return c.d <= 7; })[0].n, false);
+})();
+</script>
+</body>
+</html>

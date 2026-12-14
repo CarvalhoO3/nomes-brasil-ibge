@@ -1,0 +1,8 @@
+# respostas da API em cache e o banco SQLite montado a partir delas
+dados/
+__pycache__/
+.venv/
+linkedin.txt
+linkedin-imagem.png
+prints-v2/
+.playwright-mcp/
